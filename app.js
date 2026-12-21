@@ -2,7 +2,7 @@ let db={nuclides:[]}, selected=null, activePeaks=[];
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const fmt=(v,d=3)=>Number(v).toLocaleString('fr-FR',{maximumFractionDigits:d});
 async function loadDatabase() {
-  const indexResponse = await fetch('./data/nuclides/index.json');
+  const indexResponse = await fetch('./data/index.json');
 
   if (!indexResponse.ok) {
     throw new Error('Index des radionucléides indisponible');
@@ -12,7 +12,7 @@ async function loadDatabase() {
 
   const files = await Promise.all(
     index.files.map(async file => {
-      const response = await fetch(`./data/nuclides/${file}`);
+      const response = await fetch(`./data/${file}`);
 
       if (!response.ok) {
         throw new Error(`Fiche indisponible : ${file}`);
