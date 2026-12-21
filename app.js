@@ -1,4 +1,8 @@
-let db={nuclides:[]}, selected=null, activePeaks=[];
+let db = { nuclides: [] };
+let selected = null;
+let spectrumSelected = null;
+let activePeaks = [];
+
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const fmt=(v,d=3)=>Number(v).toLocaleString('fr-FR',{maximumFractionDigits:d});
 async function loadDatabase() {
@@ -51,9 +55,59 @@ if(n.sourceNotes||n.sources)out+=section('Sources documentaires',`<ol>${(n.sourc
 out+=section('Accès rapides',`<div class="tool-grid"><button class="tool-card" data-view="decay"><span class="tool-icon">◷</span><b>Décroissance</b><small>Calculer l'activité</small></button><button class="tool-card" data-view="protection"><span class="tool-icon">⬡</span><b>Radioprotection</b><small>Principes de prévention</small></button></div>`);
 $('#nuclideDetail').innerHTML=out;$('#goSpectrum').onclick=()=>{populateSpectrum(n.id);showView('spectra')};$$('#nuclideDetail [data-view]').forEach(b=>b.onclick=()=>showView(b.dataset.view));showView('nuclide');}
 function populateDecay(){let s=$('#decayNuclide');s.innerHTML=db.nuclides.map(n=>`<option value="${n.physicalHalfLifeDays}">${n.name} — ${n.physicalHalfLifeSourceValue}</option>`).join('');updateDecay();}
-function populateSpectrum(id){let s=$('#spectrumNuclide');s.innerHTML=db.nuclides.map(n=>`<option value="${n.id}">${n.name}</option>`).join('');s.value=id||selected?.id||'i123';setSpectrumNuclide(s.value);s.onchange=()=>setSpectrumNuclide(s.value);}
-function setSpectrumNuclide(id){selected=db.nuclides.find(n=>n.id===id);let n=selected;activePeaks=n.spectra?.peaks||n.radiophysics.gammaX.map(x=>({...x}));$('#spectrumTitle').textContent=n.name;$('#spectrumNote').textContent=n.spectra?.dataType||n.radiophysics.emissionTableScope||'';$('#sourceSpectraPanel').hidden=n.id!=='lu177';$('#peakList').innerHTML=activePeaks.map((p,i)=>`<button data-peak-index="${i}" class="${i===0?'selected':''}"><b>${p.energyKeV} keV</b><small>${p.type||'Photon'} · ${p.yieldPercent}%</small></button>`).join('');$$('[data-peak-index]').forEach(b=>b.onclick=()=>{let p=activePeaks[Number(b.dataset.peakIndex)];$$('[data-peak-index]').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');$('#peakInfo').textContent=`${p.type||'Photon'} de ${p.energyKeV} keV — probabilité d'émission ${p.yieldPercent} %.`});$('#peakInfo').textContent=activePeaks.length?`Sélectionner une raie. Raie principale : ${n.mainGammaLine.displayText}.`:'Aucune donnée spectrale disponible.';drawSpectrum();}
-function drawSpectrum(){let c=$('#spectrumCanvas');if(!c||!selected)return;let r=c.getBoundingClientRect();if(!r.width)return;let d=window.devicePixelRatio||1;c.width=r.width*d;c.height=230*d;let x=c.getContext('2d');x.scale(d,d);let w=r.width,h=230,L=34,R=10,T=12,B=28,peaks=activePeaks||[];let maxE=Math.max(200,...peaks.map(p=>p.energyKeV))*1.12;let ymax=Math.max(1,...peaks.map(p=>p.yieldPercent));x.clearRect(0,0,w,h);x.font='10px system-ui';x.strokeStyle='#e2eaf1';x.fillStyle='#75879a';for(let i=0;i<=4;i++){let xx=L+(w-L-R)*i/4;x.beginPath();x.moveTo(xx,T);x.lineTo(xx,h-B);x.stroke();x.fillText(Math.round(maxE*i/4),xx-8,h-8)}for(let i=0;i<=3;i++){let yy=T+(h-T-B)*i/3;x.beginPath();x.moveTo(L,yy);x.lineTo(w-R,yy);x.stroke()}let pts=[];for(let e=0;e<=maxE;e+=maxE/500){let v=.01;for(let p of peaks){let sig=Math.max(1.3,p.energyKeV*.008);v+=p.yieldPercent*Math.exp(-.5*((e-p.energyKeV)/sig)**2)}pts.push([L+(w-L-R)*e/maxE,h-B-v/ymax*(h-T-B)*.82])}x.beginPath();pts.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.lineTo(w-R,h-B);x.lineTo(L,h-B);x.closePath();x.fillStyle='rgba(0,111,160,.12)';x.fill();x.beginPath();pts.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.strokeStyle='#087da9';x.lineWidth=2;x.stroke();peaks.forEach(p=>{let xx=L+(w-L-R)*p.energyKeV/maxE,yy=h-B-p.yieldPercent/ymax*(h-T-B)*.82;x.beginPath();x.arc(xx,yy,3.2,0,Math.PI*2);x.fillStyle='#ee947b';x.fill()});x.fillStyle='#53677a';x.fillText('Énergie (keV)',w/2-34,h-1);}
+function populateSpectrum(id = '') {
+  const s = $('#spectrumNuclide');
+
+  s.innerHTML = `
+    <option value="">-- Sélectionner un radionucléide --</option>
+    ${db.nuclides.map(n =>
+      `<option value="${n.id}">${n.name}</option>`
+    ).join('')}
+  `;
+
+  const initialId = id || selected?.id || '';
+
+  s.value = initialId;
+
+  if (s.value) {
+    setSpectrumNuclide(s.value);
+  } else {
+    clearSpectrum();
+  }
+
+  s.onchange = () => {
+    if (s.value) {
+      setSpectrumNuclide(s.value);
+    } else {
+      clearSpectrum();
+    }
+  };
+}
+function clearSpectrum() {
+  spectrumSelected = null;
+  activePeaks = [];
+
+  $('#spectrumTitle').textContent = 'Aucun radionucléide sélectionné';
+
+  $('#spectrumNote').textContent =
+    'Sélectionnez un radionucléide pour afficher son spectre.';
+
+  $('#peakList').innerHTML = '';
+
+  $('#peakInfo').textContent =
+    'En attente de sélection d’un radionucléide.';
+
+  $('#sourceSpectraPanel').hidden = true;
+
+  const canvas = $('#spectrumCanvas');
+
+  if (canvas) {
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+}
+function setSpectrumNuclide(id){spectrumSelected = db.nuclides.find(n => n.id === id);let n = spectrumSelected; if (!n) { clearSpectrum(); return; };activePeaks=n.spectra?.peaks||n.radiophysics.gammaX.map(x=>({...x}));$('#spectrumTitle').textContent=n.name;$('#spectrumNote').textContent=n.spectra?.dataType||n.radiophysics.emissionTableScope||'';$('#sourceSpectraPanel').hidden=n.id!=='lu177';$('#peakList').innerHTML=activePeaks.map((p,i)=>`<button data-peak-index="${i}" class="${i===0?'selected':''}"><b>${p.energyKeV} keV</b><small>${p.type||'Photon'} · ${p.yieldPercent}%</small></button>`).join('');$$('[data-peak-index]').forEach(b=>b.onclick=()=>{let p=activePeaks[Number(b.dataset.peakIndex)];$$('[data-peak-index]').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');$('#peakInfo').textContent=`${p.type||'Photon'} de ${p.energyKeV} keV — probabilité d'émission ${p.yieldPercent} %.`});$('#peakInfo').textContent=activePeaks.length?`Sélectionner une raie. Raie principale : ${n.mainGammaLine.displayText}.`:'Aucune donnée spectrale disponible.';drawSpectrum();}
+function drawSpectrum(){let c=$('#spectrumCanvas');if (!c || !spectrumSelected) return;let r=c.getBoundingClientRect();if(!r.width)return;let d=window.devicePixelRatio||1;c.width=r.width*d;c.height=230*d;let x=c.getContext('2d');x.scale(d,d);let w=r.width,h=230,L=34,R=10,T=12,B=28,peaks=activePeaks||[];let maxE=Math.max(200,...peaks.map(p=>p.energyKeV))*1.12;let ymax=Math.max(1,...peaks.map(p=>p.yieldPercent));x.clearRect(0,0,w,h);x.font='10px system-ui';x.strokeStyle='#e2eaf1';x.fillStyle='#75879a';for(let i=0;i<=4;i++){let xx=L+(w-L-R)*i/4;x.beginPath();x.moveTo(xx,T);x.lineTo(xx,h-B);x.stroke();x.fillText(Math.round(maxE*i/4),xx-8,h-8)}for(let i=0;i<=3;i++){let yy=T+(h-T-B)*i/3;x.beginPath();x.moveTo(L,yy);x.lineTo(w-R,yy);x.stroke()}let pts=[];for(let e=0;e<=maxE;e+=maxE/500){let v=.01;for(let p of peaks){let sig=Math.max(1.3,p.energyKeV*.008);v+=p.yieldPercent*Math.exp(-.5*((e-p.energyKeV)/sig)**2)}pts.push([L+(w-L-R)*e/maxE,h-B-v/ymax*(h-T-B)*.82])}x.beginPath();pts.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.lineTo(w-R,h-B);x.lineTo(L,h-B);x.closePath();x.fillStyle='rgba(0,111,160,.12)';x.fill();x.beginPath();pts.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.strokeStyle='#087da9';x.lineWidth=2;x.stroke();peaks.forEach(p=>{let xx=L+(w-L-R)*p.energyKeV/maxE,yy=h-B-p.yieldPercent/ymax*(h-T-B)*.82;x.beginPath();x.arc(xx,yy,3.2,0,Math.PI*2);x.fillStyle='#ee947b';x.fill()});x.fillStyle='#53677a';x.fillText('Énergie (keV)',w/2-34,h-1);}
 function updateDecay(){if(!$('#decayNuclide'))return;let t=Math.max(0,Number($('#daysInput').value)||0),a0=Math.max(0,Number($('#initialActivity').value)||0),T=Number($('#decayNuclide').value)||1,ratio=Math.pow(2,-t/T),a=a0*ratio;$('#daysRange').value=Math.min(100,t);$('#daysOutput').textContent=`${fmt(t)} jours`;$('#remainingActivity').textContent=fmt(a);$('#remainingUnit').textContent=$('#activityUnit').value;$('#decayProgress').style.width=`${ratio*100}%`;$('#remainingPercent').textContent=`${fmt(ratio*100,2)} % de l'activité initiale`;}
 ['daysInput','initialActivity','activityUnit','decayNuclide'].forEach(id=>$('#'+id)?.addEventListener('input',updateDecay));$('#daysRange')?.addEventListener('input',e=>{$('#daysInput').value=e.target.value;updateDecay()});
 $('#compareBtn')?.addEventListener('click',()=>{$('#compareInfo').hidden=!$('#compareInfo').hidden});
