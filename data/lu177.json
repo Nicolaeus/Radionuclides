@@ -1,0 +1,262 @@
+      "id": "lu177",
+      "name": "Lutétium-177",
+      "symbol": "Lu",
+      "atomicNumber": 71,
+      "massNumber": 177,
+      "riskGroup": 2,
+      "riskLabel": "peu dangereux",
+      "couleurDangerosite": "#79AD59",
+      "physicalHalfLifeDays": 6.6,
+      "physicalHalfLifeSourceValue": "6,6 jours",
+      "tenHalfLivesDays": 70,
+      "emissions": [
+        "β−",
+        "X",
+        "γ"
+      ],
+      "mainGammaLine": {
+        "energyKeV": 208,
+        "headerYieldPercent": 11,
+        "tableYieldPercent": 10,
+        "displayText": "208 keV (11 % dans l'en-tête ; 10 % dans le tableau des émissions)"
+      },
+      "general": {
+        "description": "Le lutétium (ou lutécium), de symbole Lu, est un élément de numéro atomique 71. Dernier élément de la famille des lanthanides, il est compté parmi les terres rares.",
+        "production": [
+          {
+            "type": "Production indirecte",
+            "reaction": "Yb-176 (n,γ) Yb-177",
+            "description": "Suivie d'une désintégration β− puis d'une séparation radiochimique aboutissant au Lu-177 en qualité « non-carrier-added » (nca), voie privilégiée actuellement.",
+            "impurities": "La concentration des impuretés est inférieure à 10⁻⁵ % de celle du Lu-177 à la date de production."
+          },
+          {
+            "type": "Production directe",
+            "reaction": "Lu-176 (n,γ) Lu-177",
+            "description": "Activation neutronique du Lu-176 naturel. Le Lu-177 produit est associé à la production de l'isomère métastable Lu-177m, lui-même émetteur de rayonnements γ.",
+            "impurities": "La concentration en Lu-177m est de l'ordre de 10⁻² % de celle du Lu-177 à la date de production."
+          }
+        ]
+      },
+      "medicalUse": {
+        "description": "Le Lu-177, émetteur à la fois γ et β−, entre dans la composition de médicaments radiopharmaceutiques indiqués en médecine nucléaire thérapeutique.",
+        "radiopharmaceuticals": [
+          {
+            "name": "[177Lu]Lu-PSMA",
+            "molecule": "vipivotide tétraxétan",
+            "brand": "PLUVICTO®",
+            "indication": "Traitement de certains cancers de la prostate métastatiques."
+          },
+          {
+            "name": "[177Lu]Lu-DOTATATE",
+            "molecule": "oxodotréotide",
+            "brand": "LUTATHERA®",
+            "indication": "Traitement de certaines tumeurs neuroendocrines."
+          },
+          {
+            "name": "Radiopharmaceutiques expérimentaux",
+            "indication": "Différents médicaments radiopharmaceutiques expérimentaux en recherche impliquant la personne humaine."
+          }
+        ],
+        "administration": "Solution injectable pour perfusion intraveineuse, le plus souvent prête à l'emploi.",
+        "usualInjectedActivity": "Le plus souvent 7 400 MBq ± 10 %.",
+        "effectiveHalfLife": [
+          {
+            "vector": "PSMA",
+            "value": "40 heures"
+          },
+          {
+            "vector": "DOTATATE",
+            "value": "60 heures"
+          }
+        ],
+        "elimination": "Essentiellement urinaire (vecteur dépendant)."
+      },
+      "radiophysics": {
+        "emissionTableScope": "Principales émissions avec pourcentage d'émission supérieur à 1 %.",
+        "gammaX": [
+          {
+            "energyKeV": 56,
+            "yieldPercent": 3
+          },
+          {
+            "energyKeV": 113,
+            "yieldPercent": 6
+          },
+          {
+            "energyKeV": 208,
+            "yieldPercent": 10
+          }
+        ],
+        "betaEmax": [
+          {
+            "energyKeV": 175,
+            "yieldPercent": 12
+          },
+          {
+            "energyKeV": 384,
+            "yieldPercent": 9
+          },
+          {
+            "energyKeV": 497,
+            "yieldPercent": 79
+          }
+        ],
+        "lu177m": {
+          "gammaEnergyRangeKeV": [
+            208,
+            419
+          ],
+          "yieldPercentRange": [
+            21,
+            58
+          ],
+          "physicalHalfLifeDays": 160,
+          "sourceText": "Les principales émissions du Lu-177m sont comprises entre 208 et 419 keV avec un pourcentage d'émission de 21 à 58 %."
+        },
+        "decayChain": "Filiation du Lu-177 représentée dans la fiche source : Lu-177 (β−, 100 %, 497,8 keV) vers Hf-177 stable."
+      },
+      "spectra": {
+        "lu177Only": {
+          "image": "assets/spectra/lu177-spectrum-source.png",
+          "detector": "CsI",
+          "countingTimeSeconds": 200,
+          "caption": "Spectre Lu177 (temps de comptage : 200 s, avec un CsI).",
+          "annotatedPeaksKeV": [
+            56,
+            113,
+            208,
+            321
+          ],
+          "dataType": "Image du spectre expérimental reproduit dans la fiche source ; les données numériques brutes ne sont pas fournies."
+        },
+        "lu177WithLu177m": {
+          "image": "assets/spectra/lu177-lu177m-spectrum-source.png",
+          "detector": "CsI",
+          "countingTimeSeconds": 300,
+          "caption": "Spectre Lu177 + Lu177m (temps de comptage : 300 s, avec un CsI).",
+          "annotatedPeaksKeV": [
+            65,
+            116,
+            212,
+            317,
+            400
+          ],
+          "dataType": "Image du spectre expérimental reproduit dans la fiche source ; les données numériques brutes ne sont pas fournies."
+        }
+      },
+      "detection": [
+        {
+          "purpose": "Identification du radionucléide",
+          "instrument": "Spectromètre gamma portable",
+          "precautions": [
+            "Attention à bien mettre à jour les bibliothèques."
+          ]
+        },
+        {
+          "purpose": "Mesure du débit de dose ambiant (µSv/h)",
+          "instrument": "Radiamètre adapté aux rayonnements gamma de faible énergie",
+          "recommendation": "Si possible, sensibilité de type CsI ou NaI."
+        },
+        {
+          "purpose": "Recherche de points de contamination (cps)",
+          "instrument": "Contaminamètre ou ictomètre avec sondes β, γ",
+          "precautions": [
+            "La mesure peut être perturbée par le rayonnement γ ambiant."
+          ]
+        }
+      ],
+      "shielding": {
+        "purpose": "Caractéristiques des écrans permettant de diminuer le débit de dose lié au Lu-177.",
+        "attenuationFactor": 10,
+        "materials": [
+          {
+            "material": "Plomb",
+            "thickness": "2 mm"
+          },
+          {
+            "material": "Acier",
+            "thickness": "30 mm"
+          }
+        ],
+        "leadApronNote": "Les tabliers plombés (épaisseur : 0,5 mm) utilisés en médecine nucléaire ont une efficacité probante."
+      },
+      "ppe": {
+        "recommendation": "Tenue type 3 (présence de liquide) ou type 5 (poussières et aérosols).",
+        "respiratoryProtection": "FFP3 + lunettes ou masques filtrants.",
+        "gloves": "Une double paire de gants nitrile à changer régulièrement.",
+        "afterHandling": [
+          "Après chaque manipulation, contrôle de non-contamination.",
+          "Lavage des mains."
+        ]
+      },
+      "waste": {
+        "likelyItems": [
+          "Protections urinaires",
+          "Sondes urinaires",
+          "Compresses",
+          "Matériel d'injection"
+        ],
+        "likelyItemsNote": "Protections urinaires et sondes urinaires ; dans une moindre mesure, compresses et matériel d'injection.",
+        "securization": [
+          "Déposer les déchets en double emballage dans le local d'entreposage prévu à cet effet.",
+          "Indiquer la date de mesure et le radionucléide identifié."
+        ],
+        "perimeter": [
+          {
+            "threshold": "1 µSv/h",
+            "condition": "Si aucun poste de travail ne se trouve dans la zone ainsi délimitée."
+          },
+          {
+            "threshold": "0,5 µSv/h",
+            "condition": "Avec poste de travail dans la zone."
+          }
+        ],
+        "instrumentWarning": "Attention au type de détecteur utilisé : la mesure de débit de dose des GM est incertaine en dessous de 3 µSv/h.",
+        "storage": "Laisser décroître pendant au moins 10 périodes radioactives, soit pour le Lu-177 près de 70 jours.",
+        "releaseCriterion": "L'élimination par les filières non nucléaires habituelles est possible si la mesure sur le déchet ne dépasse pas 2 fois le bruit de fond le jour de l'élimination.",
+        "measurementConditions": "Les mesures sont effectuées dans une zone à bas bruit de fond radioactif avec un appareil adapté aux rayonnements émis par les radionucléides.",
+        "lu177mWarning": "La durée d'entreposage peut être beaucoup plus longue si du Lu-177m est présent (production par activation neutronique), car sa période physique est de 160 jours."
+      },
+      "sourceNotes": [
+        {
+          "number": 1,
+          "text": "Cf. Guide Pratique Radionucléides et Radioprotection — R. Delacroix, JP. Guerre, P. Legrand."
+        },
+        {
+          "number": 2,
+          "text": "Cette impureté de longue période physique ne concernait que le 177Lu-DOTATATE (LUTATHERA®, Novartis) jusqu'en mars 2026."
+        },
+        {
+          "number": 3,
+          "text": "Cf. LaraWeb."
+        },
+        {
+          "number": 4,
+          "text": "Les tabliers plombés (épaisseur : 0,5 mm) utilisés en médecine nucléaire ont une efficacité probante."
+        },
+        {
+          "number": 5,
+          "text": "Cf. Guide Pratique Radionucléides et Radioprotection — R. Delacroix, JP. Guerre, P. Legrand."
+        },
+        {
+          "number": 6,
+          "text": "La durée d'entreposage peut être beaucoup plus longue si du Lu-177m est présent (production par activation neutronique), car sa période physique est de 160 jours."
+        }
+      ],
+      "sourcePageMap": {
+        "page1": [
+          "Généralités",
+          "Utilisations médicales",
+          "Propriétés radiophysiques",
+          "Filiation du Lu-177"
+        ],
+        "page2": [
+          "Détection et mesures",
+          "Caractérisation gamma",
+          "Écrans de protection",
+          "Tenue d'intervention",
+          "Déchets susceptibles d'être retrouvés lors de déclenchements de portiques"
+        ]
+      },
+      "dangerosite": 2,
+      "couleurDangerosite": "#79ad59"
