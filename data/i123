@@ -1,0 +1,290 @@
+{
+      "id": "i123",
+      "name": "Iode-123",
+      "symbol": "I",
+      "atomicNumber": 53,
+      "massNumber": 123,
+      "riskGroup": 1,
+      "riskLabel": "très peu dangereux",
+      "couleurDangerosite": "#78BCE8",
+      "physicalHalfLifeDays": 0.5529166666666666,
+      "physicalHalfLifeSourceValue": "13,27 heures",
+      "emissions": [
+        "γ",
+        "X",
+        "électrons Auger"
+      ],
+      "mainGammaLine": {
+        "energyKeV": 159,
+        "yieldPercent": 83.3,
+        "displayText": "159 keV (83,3 % selon le RCP ANSM ; 83,0 % dans le tableau INRS ED 4304)"
+      },
+      "general": {
+        "description": "L’iode-123 est un radionucléide de diagnostic produit au cyclotron. Il décroît par capture électronique vers le tellure-123 stable. Sa période physique courte et sa raie gamma de 159 keV le rendent adapté à l’imagerie SPECT.",
+        "production": [
+          {
+            "type": "Production cyclotronique",
+            "reaction": "Irradiation protonique de xénon-124 (Xe-124).",
+            "description": "Le RCP français de l’iodure de sodium (123I) décrit une production par irradiation protonique du xénon-124. La filière de production exacte et les impuretés dépendent du procédé et du lot.",
+            "impurities": "Le RCP GE Healthcare mentionne principalement l’iode-125 et le tellure-121 comme impuretés radionucléidiques ; pureté radionucléidique annoncée ≥ 99,9 % à la calibration, impuretés principales < 0,05 %."
+          }
+        ]
+      },
+      "medicalUse": {
+        "description": "Radionucléide diagnostique utilisé en médecine nucléaire, principalement pour l’exploration thyroïdienne sous forme d’iodure de sodium. D’autres molécules marquées à l’iode-123 permettent des examens SPECT ciblés.",
+        "radiopharmaceuticals": [
+          {
+            "name": "Iodure de sodium (123I)",
+            "brand": "Iodure (123I) de sodium",
+            "indication": "Scintigraphie thyroïdienne et mesure de la fixation thyroïdienne."
+          },
+          {
+            "name": "Ioflupane (123I)",
+            "brand": "DATSCAN",
+            "indication": "Imagerie SPECT du transporteur dopaminergique, dans certaines indications diagnostiques."
+          },
+          {
+            "name": "MIBG marquée à l’iode-123",
+            "brand": "123I-MIBG",
+            "indication": "Imagerie de certaines tumeurs neuroendocrines, notamment neuroblastomes, selon spécialité et protocole."
+          }
+        ],
+        "administration": "Pour l’iodure de sodium : administration intraveineuse. Les formes radiopharmaceutiques et leurs voies d’administration dépendent du médicament.",
+        "usualInjectedActivity": "Iodure de sodium (123I), adulte : 5 à 15 MBq selon l’indication et le RCP (5 MBq pour étude de fixation ; 10–15 MBq pour scintigraphie thyroïdienne). Ne pas extrapoler à DATSCAN ou MIBG.",
+        "effectiveHalfLife": [
+          {
+            "vector": "Iodure libre / thyroïde",
+            "value": "≈ 13 h (valeur indicative INRS ED 4304)"
+          }
+        ],
+        "elimination": "Pour l’iodure de sodium, élimination principalement urinaire ; hydratation et mictions fréquentes recommandées dans le RCP. Le comportement des molécules marquées dépend du vecteur."
+      },
+      "radiophysics": {
+        "emissionTableScope": "Principales émissions de la fiche INRS ED 4304 (2009), tableau limité aux émissions > 1 % ; les valeurs d’un RCP peuvent être agrégées différemment.",
+        "gammaX": [
+          {
+            "energyKeV": 3.8,
+            "yieldPercent": 3.4,
+            "type": "X"
+          },
+          {
+            "energyKeV": 4.0,
+            "yieldPercent": 2.1,
+            "type": "X"
+          },
+          {
+            "energyKeV": 27.2,
+            "yieldPercent": 25.0,
+            "type": "X"
+          },
+          {
+            "energyKeV": 27.5,
+            "yieldPercent": 46.0,
+            "type": "X"
+          },
+          {
+            "energyKeV": 30.9,
+            "yieldPercent": 13.2,
+            "type": "X"
+          },
+          {
+            "energyKeV": 31.7,
+            "yieldPercent": 2.4,
+            "type": "X"
+          },
+          {
+            "energyKeV": 159.0,
+            "yieldPercent": 83.0,
+            "type": "Gamma"
+          },
+          {
+            "energyKeV": 529.0,
+            "yieldPercent": 1.4,
+            "type": "Gamma"
+          }
+        ],
+        "betaEmax": [
+          {
+            "energyKeV": 127,
+            "yieldPercent": 14,
+            "type": "électron"
+          },
+          {
+            "energyKeV": 154,
+            "yieldPercent": 2,
+            "type": "électron"
+          }
+        ],
+        "auger": "Électrons Auger : groupes d’énergie 2–5 keV (98 %) et 21–32 keV (12,4 %) selon INRS ED 4304.",
+        "decayChain": "123I — capture électronique (CE) → 123Te stable. Pas de chaîne de filiation radioactive pertinente pour la fiche.",
+        "sourceComparisonNote": "Les valeurs ne sont pas strictement identiques selon les documents : le RCP ANSM agrège les rayons X autour de 27 keV à 86,6 % et donne 159 keV à 83,3 % ; le tableau détaillé INRS ED 4304 ventile plusieurs raies X et indique 159 keV à 83,0 %. Les chiffres sont conservés par source, sans recalcul ni fusion."
+      },
+      "spectra": {
+        "syntheticOnly": true,
+        "dataType": "Spectre schématique construit à partir des principales émissions publiées ; ce n’est pas un spectre expérimental ni une simulation de réponse détecteur. Pour les raies principales, les intensités peuvent légèrement différer selon la source (RCP ANSM vs tableau INRS) ; consulter la note de comparaison.",
+        "peaks": [
+          {
+            "energyKeV": 27.2,
+            "yieldPercent": 25,
+            "type": "X"
+          },
+          {
+            "energyKeV": 27.5,
+            "yieldPercent": 46,
+            "type": "X"
+          },
+          {
+            "energyKeV": 30.9,
+            "yieldPercent": 13.2,
+            "type": "X"
+          },
+          {
+            "energyKeV": 159,
+            "yieldPercent": 83.3,
+            "type": "Gamma"
+          },
+          {
+            "energyKeV": 529,
+            "yieldPercent": 1.4,
+            "type": "Gamma"
+          }
+        ]
+      },
+      "dosimetry": {
+        "externalExposure": {
+          "basis": "Valeurs théoriques INRS ED 4304 (octobre 2009), calcul MCNPX, sans protection, source ponctuelle, par MBq.",
+          "pointSourcePerMBq": [
+            {
+              "quantity": "Hp(0,07) peau/extrémités",
+              "10cm": 540,
+              "30cm": 0.8,
+              "100cm": 0.054
+            },
+            {
+              "quantity": "Hp(10) corps entier",
+              "10cm": 10,
+              "30cm": 0.56,
+              "100cm": 0.05
+            }
+          ],
+          "contaminationSkin": "Une contamination cutanée de 1 MBq/cm² correspond à un débit d’équivalent de dose Hp(0,07) de l’ordre de 320 mSv/h (INRS ED 4304)."
+        },
+        "patientDosimetry": "Les doses au patient dépendent de la forme radiopharmaceutique, de l’activité administrée, de la fixation thyroïdienne, de l’âge et des fonctions rénale/hépatique. Le RCP de l’iodure de sodium présente des tableaux distincts selon la fixation thyroïdienne ; ne pas utiliser une dose efficace unique sans préciser le scénario."
+      },
+      "detection": [
+        {
+          "purpose": "Débit d’équivalent de dose ambiant",
+          "instrument": "Radiamètre avec sonde X ou γ, sonde X préférée selon INRS",
+          "recommendation": "Mesurer en routine et après incident. Vérifier la réponse énergétique et l’étalonnage pour les photons de l’iode-123."
+        },
+        {
+          "purpose": "Recherche et mesure de contamination surfacique",
+          "instrument": "Sonde X adaptée, contaminamètre étalonné ou frottis compté avec sonde X",
+          "recommendation": "Contrôler après chaque manipulation. Pour les frottis, définir surface et rendement ; le rendement de 10 % n’est qu’une valeur par défaut suggérée par l’ancienne fiche INRS lorsque non évalué."
+        },
+        {
+          "purpose": "Contamination atmosphérique",
+          "instrument": "Prélèvement d’air sur cartouche à charbon actif, puis comptage ; balise spécifique possible",
+          "recommendation": "À envisager selon l’analyse du risque de volatilisation / dispersion. L’iode sous forme libre peut être volatil."
+        },
+        {
+          "purpose": "Surveillance de l’exposition interne",
+          "instrument": "Mesure directe de l’activité thyroïdienne ; analyse radiotoxicologique urinaire en complément ou à défaut",
+          "recommendation": "En cas de suspicion d’incorporation, agir rapidement : l’INRS recommande une évaluation dans les 24 h compte tenu de la période courte."
+        }
+      ],
+      "protection": {
+        "external": [
+          {
+            "measure": "Temps",
+            "detail": "Réduire le temps de manipulation et le temps de présence à proximité des patients injectés."
+          },
+          {
+            "measure": "Distance",
+            "detail": "Augmenter la distance ; utiliser des pinces longues si approprié."
+          },
+          {
+            "measure": "Écrans",
+            "detail": "Interposer des protections adaptées : protège-flacons en verre plombé et protège-seringues plomb ou tungstène avec fenêtre en verre plombé."
+          }
+        ],
+        "shielding": [
+          {
+            "goal": "Atténuation d’un facteur 10 du débit de dose",
+            "leadMm": 2,
+            "steelMm": 24
+          },
+          {
+            "goal": "Atténuation d’un facteur 2 du débit de dose",
+            "leadMm": 0.2,
+            "steelMm": 3
+          }
+        ],
+        "electronShielding": "Des écrans de verre de 0,2 mm ou de plexiglas de 0,3 mm arrêtent les électrons selon INRS ED 4304.",
+        "internal": [
+          "Préparation de l’iode libre et des solutions en enceinte adaptée, généralement boîte à gants en dépression avec ventilation indépendante, filtre à charbon actif pour l’iode et filtre absolu pour les aérosols.",
+          "Pour les molécules marquées peu volatiles et de faible activité, l’utilisation d’une sorbonne peut être envisagée uniquement après analyse de risque.",
+          "Blouse fermée à manches longues, gants jetables adaptés (migration possible des composés iodés ; renouvellement fréquent, INRS indique 15–20 min), lunettes contre les projections.",
+          "Lavage des mains après chaque manipulation ; protection respiratoire à déterminer par l’analyse de risque."
+        ],
+        "important": "Le tablier plombé apporte peu de gain pour l’iode-123 (photons gamma > 150 keV) selon INRS ED 4304. Les gants protègent de la contamination cutanée mais ne constituent pas un écran contre l’exposition externe des mains.",
+        "notes": "Les solutions doivent être conservées à température ambiante : le froid et les solutions acides peuvent augmenter la volatilité de l’iode (INRS ED 4304)."
+      },
+      "waste": {
+        "likelyItemsNote": "Déchets solides, liquides et effluents susceptibles d’être contaminés lors de la préparation, de l’administration et des contrôles.",
+        "securization": [
+          "Tri à la source, conditionnement adapté et étiquetage/traçabilité conformément au plan de gestion des effluents et déchets de l’établissement.",
+          "Déchets solides en contenants dédiés, avec protection contre l’exposition et confinement adaptés au risque de dispersion."
+        ],
+        "perimeter": [
+          {
+            "threshold": "Données de la fiche INRS ED 4304",
+            "condition": "Repères de gestion historiques ; ne pas traiter comme seuils réglementaires actuels sans vérification."
+          }
+        ],
+        "instrumentWarning": "Les mesures doivent être réalisées avec un appareil adapté à l’énergie et à la géométrie, en tenant compte du bruit de fond et des éventuelles impuretés.",
+        "storage": "La fiche INRS ED 4304 (2009) indique un entreposage d’au moins 10 périodes (≈ 6 jours) pour les déchets solides, puis un contrôle radiologique.",
+        "releaseCriterion": "La même fiche mentionne une activité mesurée ne dépassant pas 2 fois le bruit de fond avant élimination des déchets solides. Cette valeur est à revalider au regard des textes en vigueur et du plan local.",
+        "measurementConditions": "Pour les effluents liquides, l’ancienne fiche INRS mentionne un seuil de 10 Bq/L après au moins 10 périodes. À considérer uniquement comme donnée historique à vérifier, jamais comme autorisation automatique de rejet.",
+        "lu177mWarning": "Sans objet pour l’iode-123.",
+        "regulatoryCaution": "Les prescriptions de l’INRS ED 4304 datent de 2009 et certaines références réglementaires ont évolué. Appliquer le plan de gestion de l’établissement et vérifier les exigences actuelles avant toute élimination ou rejet."
+      },
+      "sourceNotes": [
+        {
+          "text": "INRS, Radioprotection : radionucléides — Iode-123, ED 4304, octobre 2009. Source principale pour les émissions détaillées, les débits de dose, la détection et les moyens de protection."
+        },
+        {
+          "text": "Base de données publique des médicaments, RCP IODURE (123I) de sodium GE Healthcare 37 MBq/mL, mise à jour ANSM du 19/02/2024 ; page consultée avec mise à jour du portail au 03/08/2026."
+        },
+        {
+          "text": "IAEA, Technical Reports Series No. 468, chapitre Iodine-123 : période 13,2 h et intérêt de l’énergie gamma de 159 keV pour la caméra gamma."
+        },
+        {
+          "text": "DailyMed, Sodium Iodide I-123 capsules, données physiques et protection externe ; utilisé comme recoupement international, non comme source réglementaire française."
+        }
+      ],
+      "sources": [
+        {
+          "name": "INRS ED 4304 — Iode-123 (octobre 2009)",
+          "url": "https://www.inrs.fr/dam/inrs/CataloguePapier/ED/TI-ED-4304.pdf"
+        },
+        {
+          "name": "Base de données publique des médicaments — RCP iodure de sodium (123I) GE Healthcare",
+          "url": "https://base-donnees-publique.medicaments.gouv.fr/medicament/69198506/extrait"
+        },
+        {
+          "name": "IAEA TRS 468 — Iodine-123",
+          "url": "https://www-pub.iaea.org/MTCD/Publications/PDF/trs468_web.pdf"
+        },
+        {
+          "name": "DailyMed — Sodium Iodide I-123",
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=493fa2ab-4eb0-4434-9739-3079b2f0e272"
+        },
+        {
+          "name": "DailyMed — DATSCAN (ioflupane I-123)",
+          "url": "https://dailymed-us-east-1.awsprod.nlm.nih.gov/dailymed/drugInfo.cfm?audience=professional&setid=ef7804d7-c691-495b-8aaf-5bc54fd5d9f6"
+        }
+      ],
+      "dangerosite": null,
+      "couleurDangerosite": null
+    }
