@@ -72,9 +72,15 @@
         <div class="panel"><h2>Périmètre de sécurité indiqué dans la fiche</h2><ul class="check-list"><li><b>1 µSv/h</b> si aucun poste de travail ne se trouve dans la zone délimitée.</li><li><b>0,5 µSv/h</b> avec poste de travail dans la zone.</li></ul><p class="fineprint">Attention : la mesure de débit de dose des détecteurs GM est incertaine en dessous de 3 µSv/h.</p></div>
         <aside class="warning"><b>⚠ Vigilance Lu-177m</b><p>En présence de Lu-177m, la durée d'entreposage peut être beaucoup plus longue : sa période physique est de 160 jours.</p></aside>
       </section>
+
+      <section class="view" id="serviceView">
+        <p class="eyebrow">APPLICATION</p><h1>Service</h1>
+        <div class="panel"><h2>Mise à jour</h2><p class="muted">Vérifier et installer la version la plus récente de l’application.</p><button class="secondary-btn" id="updateAppBtn">Vérifier les mises à jour</button><p class="fineprint" id="updateStatus" role="status" aria-live="polite">La vérification n’a pas encore été lancée.</p></div>
+        <div class="panel"><h2>Détecteur USB-C</h2><p class="muted">Brancher un détecteur compatible. USB-C désigne le connecteur; le dialogue et la lecture dépendent du modèle et de son protocole.</p><label>Identifiant vendeur USB (hexadécimal)<input id="usbVendorId" inputmode="text" placeholder="Ex. 0x1234" autocomplete="off"></label><label>Identifiant produit (facultatif)<input id="usbProductId" inputmode="text" placeholder="Ex. 0x5678" autocomplete="off"></label><button class="secondary-btn" id="connectDetectorBtn">Choisir un détecteur USB</button><button class="secondary-btn" id="disconnectDetectorBtn" hidden>Déconnecter</button><p class="fineprint" id="detectorStatus" role="status" aria-live="polite">Aucun détecteur connecté.</p><p class="fineprint">La connexion USB nécessite un navigateur compatible, une page sécurisée (HTTPS ou localhost) et l’identifiant vendeur du détecteur. L’application n’interprète pas encore les mesures : le protocole du modèle devra être ajouté.</p></div>
+      </section>
     </main>
 
-    <nav class="bottom-nav" aria-label="Navigation principale"><button class="nav-item active" data-view="home"><span>⌂</span><small>Accueil</small></button><button class="nav-item" data-view="spectra"><span>⌁</span><small>Spectre</small></button><button class="nav-item" data-view="decay"><span>◷</span><small>Calcul</small></button><button class="nav-item" data-view="protection"><span>⬡</span><small>Protection</small></button><button class="nav-item" data-view="waste"><span>♧</span><small>Déchets</small></button></nav>
+    <nav class="bottom-nav" aria-label="Navigation principale"><button class="nav-item active" data-view="home"><span>⌂</span><small>Accueil</small></button><button class="nav-item" data-view="spectra"><span>⌁</span><small>Spectre</small></button><button class="nav-item" data-view="decay"><span>◷</span><small>Calcul</small></button><button class="nav-item" data-view="protection"><span>⬡</span><small>Protection</small></button><button class="nav-item" data-view="waste"><span>♧</span><small>Déchets</small></button><button class="nav-item" data-view="service"><span>⚙</span><small>Service</small></button></nav>
   </div>
   <script src="app.js"></script>
 </body>

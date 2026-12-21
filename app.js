@@ -80,4 +80,38 @@ function updateDecay(){const s=$('#decayNuclide');if(!s||!db.nuclides.length)ret
 window.addEventListener('resize',()=>{if($('#spectraView')?.classList.contains('active'))drawSpectrum()});
 let deferredPrompt;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;$('#installBtn').hidden=false});$('#installBtn').addEventListener('click',async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$('#installBtn').hidden=true});
 if('serviceWorker'in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(console.error));
+const updateButton=$('#updateAppBtn'), updateStatus=$('#updateStatus');
+updateButton?.addEventListener('click',async()=>{
+  if(!('serviceWorker'in navigator)){updateStatus.textContent='Les mises à jour automatiques ne sont pas disponibles dans ce navigateur.';return}
+  updateButton.disabled=true;updateStatus.textContent='Recherche d’une nouvelle version…';
+  try{
+    const registration=await navigator.serviceWorker.getRegistration();
+    if(!registration){updateStatus.textContent='Service worker indisponible. Rechargez l’application en ligne.';return}
+    await registration.update();
+    if(registration.waiting){updateStatus.textContent='Mise à jour trouvée. Installation…';registration.waiting.postMessage({type:'SKIP_WAITING'});return}
+    if(registration.installing){updateStatus.textContent='Mise à jour en cours de téléchargement…';registration.installing.addEventListener('statechange',()=>{if(registration.installing?.state==='installed')updateStatus.textContent='Mise à jour prête. Elle sera activée dès que possible.'});return}
+    updateStatus.textContent='L’application est déjà à jour.';
+  }catch(error){updateStatus.textContent='Échec de la vérification. Vérifiez votre connexion puis réessayez.';console.error(error)}
+  finally{updateButton.disabled=false}
+});
+navigator.serviceWorker?.addEventListener('controllerchange',()=>location.reload());
+let detectorDevice=null;
+const connectDetector=$('#connectDetectorBtn'), disconnectDetector=$('#disconnectDetectorBtn'), detectorStatus=$('#detectorStatus');
+connectDetector?.addEventListener('click',async()=>{
+  if(!navigator.usb){detectorStatus.textContent='WebUSB n’est pas disponible dans ce navigateur ou ce contexte.';return}
+  try{
+    const vendorText=$('#usbVendorId').value.trim(),productText=$('#usbProductId').value.trim();
+    const parseUsbId=value=>{const normalized=value.replace(/^0x/i,'');if(!/^[\da-f]{1,4}$/i.test(normalized))return null;return Number.parseInt(normalized,16)};
+    const vendorId=parseUsbId(vendorText),productId=productText?parseUsbId(productText):null;
+    if(vendorId===null||vendorId===0){detectorStatus.textContent='Saisissez un identifiant vendeur USB valide en hexadécimal (par exemple 0x1234).';return}
+    if(productText&&productId===null){detectorStatus.textContent='Identifiant produit invalide. Saisissez une valeur hexadécimale, par exemple 0x5678.';return}
+    const filter={vendorId};if(productId!==null)filter.productId=productId;
+    detectorDevice=await navigator.usb.requestDevice({filters:[filter]});
+    detectorDevice.addEventListener('disconnect',()=>{detectorStatus.textContent='Détecteur déconnecté.';disconnectDetector.hidden=true;detectorDevice=null},{once:true});
+    await detectorDevice.open();
+    detectorStatus.textContent=`Appareil connecté : ${detectorDevice.productName||'nom non communiqué'} (fabricant : ${detectorDevice.manufacturerName||'non communiqué'}). Aucune mesure n’est lue sans protocole spécifique.`;
+    disconnectDetector.hidden=false;
+  }catch(error){if(error.name==='NotFoundError')detectorStatus.textContent='Aucun appareil sélectionné.';else{detectorStatus.textContent='Connexion impossible. Vérifiez le câble, les autorisations et la compatibilité du détecteur.';console.error(error)}}
+});
+disconnectDetector?.addEventListener('click',async()=>{try{if(detectorDevice?.opened)await detectorDevice.close()}finally{detectorDevice=null;disconnectDetector.hidden=true;detectorStatus.textContent='Détecteur déconnecté.'}});
 loadDatabase().catch(e=>{$('#nuclideList').innerHTML='<div class="empty">Base de données indisponible.</div>';console.error(e)});

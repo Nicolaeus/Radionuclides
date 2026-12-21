@@ -1,4 +1,4 @@
-const CACHE = 'asnr-fiches-radionucleides-v6';
+const CACHE = 'asnr-fiches-radionucleides-v7';
 const SHELL = ['./', './index.html', './styles.css', './app.js', './manifest.webmanifest', './icons/icon.svg', './icons/asnr-inspired.svg'];
 
 self.addEventListener('install', event => {
@@ -21,6 +21,10 @@ self.addEventListener('install', event => {
     if (spectra.length) await cache.addAll([...new Set(spectra.map(path => path.startsWith('./') ? path : `./${path}`))]);
   })());
   self.skipWaiting();
+});
+
+self.addEventListener('message', event => {
+  if (event.data?.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
 self.addEventListener('activate', event => {
