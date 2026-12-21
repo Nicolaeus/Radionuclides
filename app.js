@@ -66,7 +66,7 @@ function populateSpectrum(id = '') {
     ).join('')}
   `;
 
-  const initialId = id || selected?.id || '';
+  const initialId = id || '';
 
   s.value = initialId;
 
