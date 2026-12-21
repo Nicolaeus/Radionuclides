@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#e9f8e9">
+  <meta name="description" content="Référence scientifique interactive en radioprotection et radionucléides.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <title>Radionuclides — Radioprotection</title>
+</head>
+<body>
+  <div class="app-shell" id="app">
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="Accueil Radionuclides"><span class="brand-mark">Rn</span><span><b>RADIONUCLIDES</b><small>Radioprotection scientifique</small></span></a>
+      <button class="icon-btn" id="installBtn" hidden aria-label="Installer l'application">⇩</button>
+    </header>
+
+    <main>
+      <section class="view active" id="homeView" aria-labelledby="homeTitle">
+        <div class="welcome"><div><p class="eyebrow">BIBLIOTHÈQUE SCIENTIFIQUE</p><h1 id="homeTitle">Référentiel<br><em>radionucléides</em></h1><p class="muted">Identifier · Mesurer · Protéger</p></div><div class="atom-art" aria-hidden="true">◎</div></div>
+        <label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="Rechercher un radionucléide…" autocomplete="off"><kbd>⌘ K</kbd></label>
+        <div class="section-heading"><div><p class="eyebrow">FICHES DE RÉFÉRENCE</p><h2>Radionucléides</h2></div><span class="count">01 fiche</span></div>
+        <div id="nuclideList" class="nuclide-list"></div>
+        <div class="section-heading tools-heading"><div><p class="eyebrow">BOÎTE À OUTILS</p><h2>Outils de radioprotection</h2></div></div>
+        <div class="tool-grid">
+          <button class="tool-card" data-view="decay"><span class="tool-icon">◷</span><b>Décroissance</b><small>Calcul d'activité résiduelle</small><span class="arrow">↗</span></button>
+          <button class="tool-card" data-view="spectra"><span class="tool-icon">⌁</span><b>Spectrométrie</b><small>Lire une signature gamma</small><span class="arrow">↗</span></button>
+          <button class="tool-card" data-view="detection"><span class="tool-icon">⌕</span><b>Détection & mesures</b><small>Choisir l'appareil adapté</small><span class="arrow">↗</span></button>
+          <button class="tool-card" data-view="protection"><span class="tool-icon">⬡</span><b>Radioprotection</b><small>Écrans et prévention</small><span class="arrow">↗</span></button>
+          <button class="tool-card" data-view="waste"><span class="tool-icon">♧</span><b>Gestion des déchets</b><small>Parcours de mise en sécurité</small><span class="arrow">↗</span></button>
+        </div>
+        <aside class="notice"><span>ⓘ</span><p><b>Référentiel en construction</b><br>Les données disponibles sont issues de la fiche Lu-177 fournie. Les autres radionucléides seront ajoutés après validation de leurs sources.</p></aside>
+      </section>
+
+      <section class="view" id="nuclideView">
+        <button class="back-link" data-view="home">← Bibliothèque</button>
+        <div id="nuclideDetail"></div>
+      </section>
+
+      <section class="view" id="spectraView">
+        <button class="back-link" data-view="home">← Accueil</button><p class="eyebrow">OUTIL SCIENTIFIQUE</p><h1>Spectrométrie <em>gamma</em></h1>
+        <p class="muted">Visualisation pédagogique des principales raies documentées pour le Lu-177.</p>
+        <div class="panel"><div class="panel-head"><div><span class="eyebrow">SIGNATURE SPECTRALE</span><h2>Lu-177</h2></div><span class="tag green">Référence</span></div><div class="spectrum-wrap"><canvas id="spectrumCanvas" aria-label="Spectre schématique du lutétium 177"></canvas></div><div class="peak-list"><button data-peak="56"><b>56 keV</b><small>≈ 3 %</small></button><button data-peak="113"><b>113 keV</b><small>≈ 6 %</small></button><button class="selected" data-peak="208"><b>208 keV</b><small>≈ 10–11 %</small></button><button data-peak="321"><b>321 keV</b><small>Pic observé sur le spectre fourni</small></button></div><p class="peak-info" id="peakInfo">208 keV — raie gamma principale du Lu-177 selon la fiche fournie.</p></div>
+        <div class="panel"><h2>Spectres expérimentaux de la fiche source</h2><p class="muted">Reproductions des graphiques fournis dans le document de référence. Les courbes ne sont pas numérisées : les images sont conservées comme données expérimentales documentaires.</p><figure class="source-spectrum"><img src="assets/spectra/lu177-spectrum-source.png" alt="Spectre expérimental du Lu-177 seul, 200 secondes avec détecteur CsI"><figcaption>Lu-177 seul — temps de comptage : 200 s, détecteur CsI.</figcaption></figure><figure class="source-spectrum"><img src="assets/spectra/lu177-lu177m-spectrum-source.png" alt="Spectre expérimental du Lu-177 avec Lu-177m, 300 secondes avec détecteur CsI"><figcaption>Lu-177 + Lu-177m — temps de comptage : 300 s, détecteur CsI.</figcaption></figure></div>
+        <div class="panel"><h2>Comparer les signatures</h2><p class="muted">Le spectre Lu-177 + Lu-177m de la fiche source est disponible comme repère qualitatif. Les données numériques brutes ne sont pas fournies : aucune courbe synthétique n'est présentée comme une mesure.</p><button class="secondary-btn" id="compareBtn">Afficher les repères Lu-177m</button><div id="compareInfo" class="compare-info" hidden>Les émissions principales du Lu-177m indiquées dans la fiche sont comprises entre 208 et 419 keV, avec des probabilités d'émission de 21 à 58 %. Sa période physique est d'environ 160 jours.</div></div>
+      </section>
+
+      <section class="view" id="detectionView">
+        <button class="back-link" data-view="home">← Accueil</button><p class="eyebrow">GUIDE DE MESURE</p><h1>Détection <em>& mesures</em></h1><p class="muted">Choisir l'instrument selon la grandeur recherchée. Les précautions ci-dessous reprennent la fiche Lu-177.</p>
+        <div class="panel"><h2>Identification du radionucléide</h2><h3>Spectromètre gamma portable</h3><p>Identification du radionucléide par spectrométrie gamma.</p><p class="fineprint">Attention à bien mettre à jour les bibliothèques.</p></div>
+        <div class="panel"><h2>Mesure du débit de dose ambiant (µSv/h)</h2><h3>Radiamètre</h3><p>Appareil adapté aux rayonnements gamma de faible énergie ; si possible, sensibilité de type CsI ou NaI.</p></div>
+        <div class="panel"><h2>Recherche de points de contamination (cps)</h2><h3>Contaminamètre ou ictomètre avec sondes β, γ</h3><p class="fineprint">La mesure peut être perturbée par le rayonnement γ ambiant.</p></div>
+      </section>
+
+      <section class="view" id="decayView">
+        <button class="back-link" data-view="home">← Accueil</button><p class="eyebrow">CALCULATEUR</p><h1>Décroissance <em>radioactive</em></h1><p class="muted">Estimation théorique à partir de la période physique.</p>
+        <div class="panel form-panel"><label>Radionucléide<select id="decayNuclide"><option value="6.644">Lu-177 — 6,644 jours</option></select></label><label>Activité initiale<input id="initialActivity" type="number" min="0" step="any" value="1000"></label><label>Unité<select id="activityUnit"><option>MBq</option><option>GBq</option><option>kBq</option></select></label><label>Temps écoulé (jours)<div class="range-row"><input id="daysRange" type="range" min="0" max="100" value="10"><output id="daysOutput">10 jours</output></div><input id="daysInput" type="number" min="0" step="0.1" value="10"></label><div class="result-box"><small>ACTIVITÉ THÉORIQUE RÉSIDUELLE</small><strong id="remainingActivity">352,7</strong><span id="remainingUnit">MBq</span><div class="progress"><span id="decayProgress"></span></div><small id="remainingPercent">35,3 % de l'activité initiale</small></div><p class="fineprint">Calcul physique idéal : A(t) = A₀ × 2<sup>−t/T</sup>. Ne tient pas compte de la décroissance biologique, de la géométrie ni des conditions de mesure.</p></div>
+      </section>
+
+      <section class="view" id="protectionView">
+        <button class="back-link" data-view="home">← Accueil</button><p class="eyebrow">GUIDE OPÉRATIONNEL</p><h1>Radioprotection</h1><p class="muted">Mesures issues de la fiche Lu-177 fournie, à adapter à la situation réelle et aux procédures locales.</p>
+        <div class="panel"><h2>Protection contre l'exposition externe</h2><div class="shield-row"><span>Pb</span><div><b>Plomb — 2 mm</b><small>Atténuation annoncée : facteur 10</small></div></div><div class="shield-row"><span>Fe</span><div><b>Acier — 30 mm</b><small>Atténuation annoncée : facteur 10</small></div></div><p class="fineprint">La fiche source précise que les tabliers plombés de 0,5 mm utilisés en médecine nucléaire ont une efficacité probante. Les performances dépendent notamment de la géométrie et du spectre.</p></div>
+        <div class="panel"><h2>Tenue d'intervention</h2><ul class="check-list"><li>Tenue de type 3 en présence de liquide.</li><li>Tenue de type 5 en présence de poussières ou aérosols.</li><li>Protection respiratoire FFP3 et protection oculaire adaptée.</li><li>Double paire de gants nitrile, à changer régulièrement.</li></ul></div>
+        <div class="panel"><h2>Après manipulation</h2><ul class="check-list"><li>Contrôle de non-contamination.</li><li>Lavage des mains.</li><li>Traçabilité des contrôles et de l'intervention.</li></ul></div>
+      </section>
+
+      <section class="view" id="wasteView">
+        <button class="back-link" data-view="home">← Accueil</button><p class="eyebrow">GUIDE OPÉRATIONNEL</p><h1>Gestion des <em>déchets</em></h1><p class="muted">Parcours de lecture basé sur les consignes figurant dans la fiche source.</p>
+        <div class="steps"><article><span>01</span><div><h2>Identifier</h2><p>Confirmer le radionucléide, notamment par spectrométrie gamma.</p></div></article><article><span>02</span><div><h2>Mettre en sécurité</h2><p>Double emballage, étiquetage du radionucléide et de la date de mesure.</p></div></article><article><span>03</span><div><h2>Entreposer et laisser décroître</h2><p>La fiche indique au moins 10 périodes, soit près de 70 jours pour le Lu-177.</p></div></article><article><span>04</span><div><h2>Contrôler</h2><p>Mesure avec un appareil adapté, dans une zone à bas bruit de fond. La mesure doit être réalisée avec un appareil adapté aux rayonnements émis.</p></div></article><article><span>05</span><div><h2>Orienter</h2><p>La fiche indique que l'élimination par les filières non nucléaires habituelles est possible si la mesure sur le déchet ne dépasse pas 2 fois le bruit de fond le jour de l'élimination.</p></div></article></div>
+        <div class="panel"><h2>Périmètre de sécurité indiqué dans la fiche</h2><ul class="check-list"><li><b>1 µSv/h</b> si aucun poste de travail ne se trouve dans la zone délimitée.</li><li><b>0,5 µSv/h</b> avec poste de travail dans la zone.</li></ul><p class="fineprint">Attention : la mesure de débit de dose des détecteurs GM est incertaine en dessous de 3 µSv/h.</p></div>
+        <aside class="warning"><b>⚠ Vigilance Lu-177m</b><p>En présence de Lu-177m, la durée d'entreposage peut être beaucoup plus longue : sa période physique est de 160 jours.</p></aside>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Navigation principale"><button class="nav-item active" data-view="home"><span>⌂</span><small>Accueil</small></button><button class="nav-item" data-view="spectra"><span>⌁</span><small>Spectre</small></button><button class="nav-item" data-view="decay"><span>◷</span><small>Calcul</small></button><button class="nav-item" data-view="protection"><span>⬡</span><small>Protection</small></button><button class="nav-item" data-view="waste"><span>♧</span><small>Déchets</small></button></nav>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
