@@ -1,0 +1,275 @@
+
+{
+  "id": "i131",
+  "name": "Iode-131",
+  "symbol": "I",
+  "atomicNumber": 53,
+  "massNumber": 131,
+
+  "dangerosite": 4,
+  "couleurDangerosite": "#ED9137",
+  "riskGroup": 4,
+  "riskLabel": "Très dangereux",
+
+  "physicalHalfLifeDays": 8.02,
+  "physicalHalfLifeSourceValue": "8,02 jours",
+  "tenHalfLivesDays": 80.2,
+  "emissions": ["β−", "X", "γ"],
+
+  "mainGammaLine": {
+    "energyKeV": 364.48,
+    "yieldPercent": 81.6,
+    "displayText": "364,48 keV (81,6 % selon INRS ; 365 keV et 81,7 % selon le RCP ANSM)"
+  },
+
+  "general": {
+    "description": "L'iode-131 est un radionucléide artificiel de l'iode, de numéro atomique 53. Il est principalement produit par fission de noyaux lourds en réacteur nucléaire. Il est utilisé sous forme de sources non scellées, notamment sous forme d'iodure de sodium.",
+    "production": [
+      {
+        "type": "Production par fission",
+        "reaction": "Fission de l'uranium-235",
+        "description": "Production industrielle en réacteur nucléaire par fission de noyaux lourds.",
+        "impurities": "La composition isotopique dépend du procédé de production et de la purification."
+      },
+      {
+        "type": "Production par activation neutronique",
+        "reaction": "Tellure stable irradié en réacteur",
+        "description": "Autre voie de production mentionnée dans le RCP ANSM.",
+        "impurities": "La pureté radionucléidique dépend du procédé et du contrôle du lot."
+      }
+    ]
+  },
+
+  "medicalUse": {
+    "description": "L'iode-131 est principalement utilisé en médecine nucléaire à visée thérapeutique. Sous forme d'iodure, il est capté par le tissu thyroïdien et permet une irradiation ciblée.",
+    "radiopharmaceuticals": [
+      {
+        "name": "Iodure de sodium (131I)",
+        "molecule": "Iodure de sodium",
+        "brand": "THERACAP131®",
+        "indication": "Traitement de l'hyperthyroïdie et de certains cancers thyroïdiens, selon indication médicale."
+      },
+      {
+        "name": "Iode-131 marqué",
+        "molecule": "Molécules organiques marquées à l'iode-131",
+        "indication": "Applications thérapeutiques spécifiques selon le radiopharmaceutique."
+      }
+    ],
+    "administration": "Principalement par voie orale sous forme de gélule d'iodure de sodium ou sous forme de solution selon le radiopharmaceutique.",
+    "usualInjectedActivity": "Activité déterminée par le médecin spécialiste selon l'indication, le patient et le protocole thérapeutique. Les activités ne sont pas interchangeables entre indications.",
+    "effectiveHalfLife": [
+      {
+        "vector": "Iodure fixé dans la thyroïde",
+        "value": "Environ 7 jours"
+      },
+      {
+        "vector": "Fraction extra-thyroïdienne",
+        "value": "Environ 6 heures"
+      }
+    ],
+    "elimination": "Principalement urinaire pour la fraction non fixée dans la thyroïde. Une faible fraction est éliminée par les selles, la salive, la sueur et l'air exhalé."
+  },
+
+  "radiophysics": {
+    "emissionTableScope": "Principales émissions dont le rendement est supérieur à 1 %, d'après INRS ED 4300.",
+    "gammaX": [
+      { "type": "X", "energyKeV": 29.4, "yieldPercent": 1.5 },
+      { "type": "X", "energyKeV": 29.7, "yieldPercent": 2.8 },
+      { "type": "Gamma", "energyKeV": 80.18, "yieldPercent": 2.6 },
+      { "type": "Gamma", "energyKeV": 284.30, "yieldPercent": 6.2 },
+      { "type": "Gamma", "energyKeV": 364.48, "yieldPercent": 81.6 },
+      { "type": "Gamma", "energyKeV": 636.97, "yieldPercent": 7.1 },
+      { "type": "Gamma", "energyKeV": 722.89, "yieldPercent": 1.8 }
+    ],
+    "betaEmax": [
+      { "energyKeV": 247.9, "yieldPercent": 2.1 },
+      { "energyKeV": 333.8, "yieldPercent": 7.2 },
+      { "energyKeV": 606.3, "yieldPercent": 89.9 }
+    ],
+    "electrons": [
+      { "energyKeV": 45.6, "yieldPercent": 3.5 },
+      { "energyKeV": 329.9, "yieldPercent": 1.5 }
+    ],
+    "decayChain": "I-131 (β−) vers Xe-131 stable.",
+    "sourceComparisonNote": "Le RCP ANSM indique les principales raies gamma à 365 keV (81,7 %), 637 keV (7,2 %) et 284 keV (6,1 %). Les valeurs détaillées de cette fiche reprennent le tableau INRS ED 4300."
+  },
+
+  "spectra": {
+    "dataType": "Spectre schématique synthétisé à partir des principales émissions publiées. Il ne s'agit pas d'un spectre expérimental ni d'une simulation de réponse détecteur.",
+    "peaks": [
+      { "energyKeV": 29.4, "yieldPercent": 1.5, "type": "X" },
+      { "energyKeV": 29.7, "yieldPercent": 2.8, "type": "X" },
+      { "energyKeV": 80.18, "yieldPercent": 2.6, "type": "Gamma" },
+      { "energyKeV": 284.30, "yieldPercent": 6.2, "type": "Gamma" },
+      { "energyKeV": 364.48, "yieldPercent": 81.6, "type": "Gamma" },
+      { "energyKeV": 636.97, "yieldPercent": 7.1, "type": "Gamma" },
+      { "energyKeV": 722.89, "yieldPercent": 1.8, "type": "Gamma" }
+    ]
+  },
+
+  "dosimetry": {
+    "externalExposure": {
+      "basis": "Valeurs théoriques calculées par l'INRS ED 4300 pour une source ponctuelle de 1 MBq, sans protection. Elles ne constituent pas des mesures opérationnelles.",
+      "pointSourcePerMBq": [
+        {
+          "quantity": "Hp(0,07)",
+          "10cm": 1700,
+          "30cm": 140,
+          "100cm": 1.5
+        },
+        {
+          "quantity": "Hp(10)",
+          "10cm": 5.3,
+          "30cm": 0.72,
+          "100cm": 0.071
+        }
+      ],
+      "contaminationSkin": "Selon INRS ED 4300, une contamination cutanée de 1 MBq/cm² correspond à un débit d'équivalent de dose à la peau de l'ordre de 1,4 × 10⁶ µSv/h."
+    },
+    "internalExposure": [
+      {
+        "form": "Vapeur d'iode (I2)",
+        "inhalationEffectiveDose_uSvPerBq": 0.020,
+        "inhalationThyroidDose_uSvPerBq": 0.39,
+        "ingestionEffectiveDose_uSvPerBq": 0.022,
+        "ingestionThyroidDose_uSvPerBq": 0.43
+      },
+      {
+        "form": "Organique (CH3I)",
+        "inhalationEffectiveDose_uSvPerBq": 0.015,
+        "inhalationThyroidDose_uSvPerBq": 0.31,
+        "ingestionEffectiveDose_uSvPerBq": 0.022,
+        "ingestionThyroidDose_uSvPerBq": 0.43
+      },
+      {
+        "form": "Particulaire (aérosol de 5 µm)",
+        "inhalationEffectiveDose_uSvPerBq": 0.011,
+        "inhalationThyroidDose_uSvPerBq": 0.21,
+        "ingestionEffectiveDose_uSvPerBq": 0.022,
+        "ingestionThyroidDose_uSvPerBq": 0.43
+      }
+    ],
+    "patientDosimetry": "La dose au patient dépend de l'activité administrée, de la fixation thyroïdienne, de la période effective et de l'indication thérapeutique."
+  },
+
+  "detection": [
+    {
+      "purpose": "Mesure du débit de dose ambiant",
+      "instrument": "Radiamètre étalonné équipé d'une sonde gamma ou X adaptée.",
+      "recommendation": "Mesure réalisable avec un appareil adapté aux énergies émises."
+    },
+    {
+      "purpose": "Recherche de contamination surfacique",
+      "instrument": "Contaminamètre avec sonde X, gamma ou bêta adaptée, ou frottis suivi d'un comptage.",
+      "precautions": [
+        "Vérifier l'étalonnage et l'adéquation de la sonde à l'iode-131.",
+        "Pour les frottis, définir la surface prélevée et le rendement de prélèvement."
+      ]
+    },
+    {
+      "purpose": "Contamination atmosphérique",
+      "instrument": "Prélèvement d'air sur cartouche à charbon actif, suivi d'un comptage.",
+      "recommendation": "Une détection spécifique en regard de la cartouche permet une surveillance continue."
+    },
+    {
+      "purpose": "Surveillance de l'exposition interne",
+      "instrument": "Mesure directe de l'activité thyroïdienne et/ou analyse radiotoxicologique urinaire.",
+      "recommendation": "Pour une exposition discontinue à l'iode libre, l'INRS recommande une analyse dans les meilleurs délais, environ 48 heures après manipulation."
+    }
+  ],
+
+  "protection": {
+    "external": [
+      {
+        "measure": "Temps",
+        "detail": "Réduire le temps de manipulation et le temps de présence à proximité des patients traités."
+      },
+      {
+        "measure": "Distance",
+        "detail": "Augmenter la distance à la source et utiliser des pinces longues lorsque cela est possible."
+      },
+      {
+        "measure": "Écrans",
+        "detail": "Utiliser des enceintes blindées, protège-flacons en verre plombé et protège-seringues en plomb ou tungstène avec fenêtre en verre plombé."
+      }
+    ],
+    "shielding": [
+      {
+        "goal": "Arrêt du spectre bêta (référence INRS : 746 keV)",
+        "pyrexMm": 1.6,
+        "plexiglasMm": 2.6,
+        "leadMm": 0.5
+      },
+      {
+        "goal": "Atténuation d'un facteur 10 du débit de dose photon",
+        "leadMm": 11
+      },
+      {
+        "goal": "Atténuation d'un facteur 2 du débit de dose photon",
+        "leadMm": 3
+      }
+    ],
+    "electronShielding": "L'INRS ED 4300 indique 1,6 mm de verre Pyrex, 2,6 mm de plexiglas ou 0,5 mm de plomb pour arrêter le spectre bêta selon l'énergie de référence retenue.",
+    "internal": [
+      "Manipuler l'iode libre et préparer les solutions en boîte à gants en dépression, avec ventilation indépendante, filtre à charbon actif pour l'iode et filtre absolu pour les aérosols.",
+      "Une sorbonne peut être envisagée pour des molécules marquées peu volatiles et de faible activité, uniquement après analyse de risque.",
+      "Conserver les solutions à température ambiante : le froid et les solutions acides augmentent la volatilité de l'iode.",
+      "Porter une blouse fermée à manches longues et des gants adaptés, à renouveler fréquemment. L'INRS indique un renouvellement toutes les 15 à 20 minutes.",
+      "Porter des lunettes de protection contre les projections.",
+      "Envisager une protection respiratoire selon l'analyse du risque.",
+      "Effectuer un lavage des mains après chaque manipulation."
+    ],
+    "important": "Le tablier de protection radiologique n'apporte pas de gain significatif pour la manipulation de l'iode-131 selon l'INRS ED 4300. Les gants protègent de la contamination cutanée mais pas de l'exposition externe des mains.",
+    "notes": "Le choix des protections dépend de l'activité, de la forme physico-chimique, de la volatilité et du mode opératoire."
+  },
+
+  "waste": {
+    "likelyItems": [
+      "Matériel d'administration",
+      "Compresses et consommables",
+      "Gants et équipements de protection contaminés",
+      "Filtres et cartouches à charbon actif",
+      "Effluents liquides contaminés"
+    ],
+    "likelyItemsNote": "Déchets solides, liquides et gazeux potentiellement contaminés lors de la préparation, de l'administration et des contrôles.",
+    "securization": [
+      "Trier les déchets à la source et les conditionner dans des contenants adaptés.",
+      "Utiliser des poubelles spécifiques plombées lorsque cela est nécessaire.",
+      "Assurer l'étiquetage, la traçabilité et le suivi dans le plan de gestion des déchets et effluents de l'établissement.",
+      "Collecter les effluents gazeux sur des filtres adaptés et contrôler ces filtres."
+    ],
+    "perimeter": [],
+    "instrumentWarning": "Utiliser un appareil adapté aux énergies émises et à la géométrie de mesure.",
+    "storage": "L'INRS ED 4300 indique un entreposage d'au moins 10 périodes physiques, soit environ 80 jours, avec contrôle radiologique avant élimination.",
+    "releaseCriterion": "La fiche INRS ED 4300 mentionne un niveau ne dépassant pas deux fois le bruit de fond pour les déchets solides après décroissance. Cette valeur est historique et doit être vérifiée au regard des exigences actuelles et du plan local.",
+    "measurementConditions": "La fiche INRS ED 4300 mentionne historiquement 10 Bq/L pour les effluents liquides après décroissance et 100 Bq/L pour les effluents provenant des chambres de patients traités. Ces valeurs ne doivent pas être considérées comme des autorisations actuelles de rejet.",
+    "regulatoryCaution": "Les modalités de gestion et les seuils présentés proviennent d'une fiche INRS publiée en 2009. Vérifier les textes en vigueur, les prescriptions applicables et le plan de gestion de l'établissement avant toute élimination ou tout rejet."
+  },
+
+  "sourceNotes": [
+    {
+      "text": "INRS, Radioprotection : radionucléides — Iode-131, ED 4300, octobre 2009. Source principale pour les émissions, la dosimétrie, la détection, les protections et la gestion des déchets."
+    },
+    {
+      "text": "Base de données publique des médicaments, RCP THERACAP131, iodure de sodium I-131, ANSM. Source de recoupement pour la période, les émissions principales, la production et les indications thérapeutiques."
+    },
+    {
+      "text": "Les activités thérapeutiques et les données de gestion des déchets ne doivent pas être extrapolées à toutes les formes chimiques ou à tous les protocoles."
+    }
+  ],
+
+  "sources": [
+    {
+      "name": "INRS ED 4300 — Iode-131",
+      "url": "https://www.inrs.fr/dam/inrs/CataloguePapier/ED/TI-ED-4300.pdf"
+    },
+    {
+      "name": "Base de données publique des médicaments — THERACAP131",
+      "url": "https://base-donnees-publique.medicaments.gouv.fr/medicament/69279253/extrait"
+    },
+    {
+      "name": "Base de données publique des médicaments — Iodure de sodium I-131 Curiumpharma",
+      "url": "https://base-donnees-publique.medicaments.gouv.fr/medicament/67041506/extrait"
+    }
+  ]
+}
