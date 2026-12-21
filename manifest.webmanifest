@@ -1,15 +1,20 @@
 {
-  "name": "Radionuclides — Radioprotection scientifique",
-  "short_name": "Radionuclides",
-  "description": "Référence scientifique interactive en radioprotection.",
+  "name": "ASNR - Fiches Radionucléides",
+  "short_name": "Fiches Radionucléides",
+  "description": "Référentiel scientifique interactif de radioprotection et fiches radionucléides.",
   "lang": "fr-FR",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#e9f8e9",
-  "theme_color": "#e9f8e9",
+  "background_color": "#eef4fa",
+  "theme_color": "#173b5b",
   "icons": [
-    {"src":"icons/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
   ]
 }
