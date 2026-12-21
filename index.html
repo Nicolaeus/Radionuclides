@@ -31,7 +31,7 @@
           <button class="tool-card" data-view="protection"><span class="tool-icon">⬡</span><b>Radioprotection</b><small>Écrans et prévention</small><span class="arrow">↗</span></button>
           <button class="tool-card" data-view="waste"><span class="tool-icon">♧</span><b>Gestion des déchets</b><small>Parcours de mise en sécurité</small><span class="arrow">↗</span></button>
         </div>
-        <aside class="notice"><span>ⓘ</span><p><b>Référentiel en construction</b><br>Les données disponibles sont issues de la fiche Lu-177 fournie. Les autres radionucléides seront ajoutés après validation de leurs sources.</p></aside>
+        <aside class="notice"><span>ⓘ</span><p><b>Référentiel scientifique</b><br>Les fiches et les outils sont alimentés par les fichiers JSON déclarés dans data/index.json. Les informations absentes d'une fiche sont signalées comme non renseignées.</p></aside>
       </section>
 
       <section class="view" id="nuclideView">
@@ -56,7 +56,7 @@
 
       <section class="view" id="decayView">
         <button class="back-link" data-view="home">← Accueil</button><p class="eyebrow">CALCULATEUR</p><h1>Décroissance <em>radioactive</em></h1><p class="muted">Estimation théorique à partir de la période physique.</p>
-        <div class="panel form-panel"><label>Radionucléide<select id="decayNuclide"><option value="6.644">Lu-177 — 6,644 jours</option></select></label><label>Activité initiale<input id="initialActivity" type="number" min="0" step="any" value="1000"></label><label>Unité<select id="activityUnit"><option>MBq</option><option>GBq</option><option>kBq</option></select></label><label>Temps écoulé (jours)<div class="range-row"><input id="daysRange" type="range" min="0" max="100" value="10"><output id="daysOutput">10 jours</output></div><input id="daysInput" type="number" min="0" step="0.1" value="10"></label><div class="result-box"><small>ACTIVITÉ THÉORIQUE RÉSIDUELLE</small><strong id="remainingActivity">352,7</strong><span id="remainingUnit">MBq</span><div class="progress"><span id="decayProgress"></span></div><small id="remainingPercent">35,3 % de l'activité initiale</small></div><p class="fineprint">Calcul physique idéal : A(t) = A₀ × 2<sup>−t/T</sup>. Ne tient pas compte de la décroissance biologique, de la géométrie ni des conditions de mesure.</p></div>
+        <div class="panel form-panel"><label>Radionucléide<select id="decayNuclide"></select></label><label>Activité initiale<input id="initialActivity" type="number" min="0" step="any" value="1000"></label><label>Unité<select id="activityUnit"><option>MBq</option><option>GBq</option><option>kBq</option></select></label><label>Temps écoulé (jours)<div class="range-row"><input id="daysRange" type="range" min="0" max="100" value="10"><output id="daysOutput">10 jours</output></div><input id="daysInput" type="number" min="0" step="0.1" value="10"></label><div class="result-box"><small>ACTIVITÉ THÉORIQUE RÉSIDUELLE</small><strong id="remainingActivity">—</strong><span id="remainingUnit">MBq</span><div class="progress"><span id="decayProgress"></span></div><small id="remainingPercent">Chargement des fiches…</small></div><p class="fineprint">Calcul physique idéal : A(t) = A₀ × 2<sup>−t/T</sup>. Ne tient pas compte de la décroissance biologique, de la géométrie ni des conditions de mesure.</p></div>
       </section>
 
       <section class="view" id="protectionView">

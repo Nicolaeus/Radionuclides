@@ -2,145 +2,77 @@ let db = { nuclides: [] };
 let selected = null;
 let spectrumSelected = null;
 let activePeaks = [];
-
-const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const fmt=(v,d=3)=>Number(v).toLocaleString('fr-FR',{maximumFractionDigits:d});
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const fmt = (v, d = 3) => Number(v).toLocaleString('fr-FR', { maximumFractionDigits: d });
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const missing = 'Donnée non renseignée.';
+const val = v => v == null || v === '' ? missing : esc(v);
+const items = (arr, render = x => `<li>${val(x)}</li>`) => Array.isArray(arr) && arr.length ? `<ul>${arr.map(render).join('')}</ul>` : `<p class="muted">${missing}</p>`;
+const section = (title, html) => `<section class="panel"><h2>${title}</h2>${html}</section>`;
 async function loadDatabase() {
-  const indexResponse = await fetch('./data/index.json');
-
-  if (!indexResponse.ok) {
-    throw new Error('Index des radionucléides indisponible');
-  }
-
-  const index = await indexResponse.json();
-
-  const files = await Promise.all(
-    index.files.map(async file => {
-      const response = await fetch(`./data/${file}`);
-
-      if (!response.ok) {
-        throw new Error(`Fiche indisponible : ${file}`);
-      }
-
-      return response.json();
-    })
-  );
-
-  db = { nuclides: files };
-
-  renderList();
-  populateDecay();
-  populateSpectrum();
+  const response = await fetch('./data/index.json');
+  if (!response.ok) throw new Error('Index des radionucléides indisponible');
+  const index = await response.json();
+  if (!Array.isArray(index.files)) throw new Error('Format invalide : data/index.json doit contenir files[].');
+  const nuclides = await Promise.all(index.files.map(async file => {
+    if (typeof file !== 'string' || file.includes('..') || file.includes('/') || file.includes('\\')) throw new Error(`Nom de fiche invalide : ${file}`);
+    const r = await fetch(`./data/${file}`);
+    if (!r.ok) throw new Error(`Fiche indisponible : ${file}`);
+    const n = await r.json();
+    if (!n.id || !n.name || !Number.isFinite(n.physicalHalfLifeDays)) throw new Error(`Fiche invalide : ${file}`);
+    return n;
+  }));
+  db = { nuclides };
+  renderList(); populateDecay(); renderModules();
 }
-function showView(name){$$('.view').forEach(v=>v.classList.toggle('active',v.id===name+'View'));$$('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.view===name));window.scrollTo({top:0,behavior:'smooth'});if(name==='spectra')drawSpectrum();}
-$$('[data-view]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
-function labelRisk(n){return n.dangerosite?`Groupe de risque ${n.dangerosite} · ${n.riskLabel}`:(n.riskLabel||'Groupe de risque non attribué');}
-function riskTagStyle(n){return n.dangerosite&&n.couleurDangerosite?` style="background:${n.couleurDangerosite};color:${n.dangerosite===3?'#3b3210':'#fff'}"`:'';}
-function elementTileStyle(n) {if (!n.couleurDangerosite) return '';return `style="background:${n.couleurDangerosite};border-color:${n.couleurDangerosite};color:#fff;"`;}
-function renderList(filter=''){let arr=db.nuclides.filter(n=>(n.name+' '+n.symbol+' '+n.massNumber).toLowerCase().includes(filter.toLowerCase()));$('#nuclideList').innerHTML=arr.map(n=>`<button class="nuclide-card" data-nuclide="${n.id}"><span class="element-tile" ${elementTileStyle(n)}><small>${n.massNumber}</small><b>${n.symbol}</b></span><span class="nuclide-meta"><b>${n.name}</b><small>${n.emissions.join(' · ')} · T½ ${n.physicalHalfLifeSourceValue}</small><span class="risk-tag"${riskTagStyle(n)}>${labelRisk(n)}</span></span><span class="card-arrow">›</span></button>`).join('')||'<div class="empty">Aucun radionucléide trouvé.</div>';$$('[data-nuclide]').forEach(b=>b.onclick=()=>openNuclide(b.dataset.nuclide));$('.count').textContent=`${arr.length} fiche${arr.length>1?'s':''}`;}
-$('#searchInput').addEventListener('input',e=>renderList(e.target.value));
-function section(title,html){return `<section class="panel"><h2>${title}</h2>${html}</section>`}
-
-function openNuclide(id){selected=db.nuclides.find(n=>n.id===id);if(!selected)return;const n=selected, rp=n.radiophysics, peaks=rp.gammaX||[]; 
-let out=`<div class="detail-hero" style="--nuclide-accent:${n.couleurDangerosite || '#78BCE8'}"><div class="detail-title"><span class="element-tile" ${elementTileStyle(n)}><small>${n.massNumber}</small><b>${n.symbol}</b></span><div><h1>${n.name}</h1><p>${n.emissions.join(' · ')}</p><span class="risk-tag"${riskTagStyle(n)}>${labelRisk(n)}</span></div></div><div class="detail-stats"><div class="detail-stat"><small>Période physique</small><b>${n.physicalHalfLifeSourceValue}</b></div><div class="detail-stat"><small>Raie gamma principale</small><b>${n.mainGammaLine.energyKeV} keV</b></div><div class="detail-stat"><small>Émission principale</small><b>${n.mainGammaLine.displayText}</b></div><div class="detail-stat"><small>Usage</small><b>${n.id==='i123'?'Diagnostic / SPECT':'Thérapeutique'}</b></div></div></div>`;
-if(n.medicalUse)out+=section('Contexte médical',`<p>${n.medicalUse.description}</p><ul>${n.medicalUse.radiopharmaceuticals.map(x=>`<li><b>${x.name}</b> ${x.brand?'('+x.brand+')':''} — ${x.indication}</li>`).join('')}</ul><p><b>Administration :</b> ${n.medicalUse.administration}</p><p><b>Activité :</b> ${n.medicalUse.usualInjectedActivity}</p><p><b>Période effective :</b> ${(n.medicalUse.effectiveHalfLife||[]).map(x=>x.vector+' : '+x.value).join(' ; ')||'Dépend du vecteur et du patient.'}</p><p><b>Élimination :</b> ${n.medicalUse.elimination}</p>`);
-out+=section('Signature spectrale',`<p>Raie gamma principale : <b>${n.mainGammaLine.displayText}</b>.</p><button class="secondary-btn" id="goSpectrum">Explorer le spectre interactif →</button><p class="fineprint">${n.spectra?.dataType||''}</p>`);
-if(n.general)out+=section('Généralités et production',`<p>${n.general.description}</p>${(n.general.production||[]).map(x=>`<h3>${x.type} — ${x.reaction}</h3><p>${x.description}</p><p class="fineprint">${x.impurities||''}</p>`).join('')}`);
-out+=section('Émissions principales',`<h3>Photons X et gamma</h3><div class="data-table">${peaks.map(x=>`<div><span>${x.type||'X / γ'} · ${x.energyKeV} keV</span><b>${x.yieldPercent} %</b></div>`).join('')}</div>${rp.betaEmax?.length?`<h3>Électrons</h3><div class="data-table">${rp.betaEmax.map(x=>`<div><span>${x.type||'Électron'} · ${x.energyKeV} keV</span><b>${x.yieldPercent} %</b></div>`).join('')}</div>`:''}${rp.auger?`<p>${rp.auger}</p>`:''}${rp.sourceComparisonNote?`<p class="fineprint">${rp.sourceComparisonNote}</p>`:''}${rp.lu177m?`<h3>Vigilance : Lu-177m</h3><p>${rp.lu177m.sourceText} Période physique : ${rp.lu177m.physicalHalfLifeDays} jours.</p>`:''}<p class="fineprint">${rp.emissionTableScope||''}</p><p>${rp.decayChain||''}</p>`);
-if(n.dosimetry?.externalExposure)out+=section('Dosimétrie et exposition externe',`<p>${n.dosimetry.externalExposure.basis}</p><div class="data-table">${n.dosimetry.externalExposure.pointSourcePerMBq.map(x=>`<div><span>${x.quantity}</span><b>10 cm : ${fmt(x['10cm'])} · 30 cm : ${fmt(x['30cm'])} · 1 m : ${fmt(x['100cm'])} µSv/h/MBq</b></div>`).join('')}</div><p>${n.dosimetry.externalExposure.contaminationSkin||''}</p><p>${n.dosimetry.patientDosimetry||''}</p>`);
-if(n.detection)out+=section('Détection et mesures',n.detection.map(x=>`<h3>${x.purpose}</h3><p><b>${x.instrument}</b></p><p>${x.recommendation||''}</p>${(x.precautions||[]).map(t=>`<p class="fineprint">${t}</p>`).join('')}`).join(''));
-const prot=n.protection||{external:[],shielding:(n.shielding?.materials||[]).map(m=>({goal:n.shielding.purpose,leadMm:m.material==='Plomb'?parseFloat(m.thickness):null,steelMm:m.material==='Acier'?parseFloat(m.thickness):null,material:m.material,thickness:m.thickness})),internal:[n.ppe?.recommendation,n.ppe?.respiratoryProtection,n.ppe?.gloves,...(n.ppe?.afterHandling||[])].filter(Boolean),important:n.shielding?.leadApronNote||'',notes:''};
-if(n.protection||n.shielding||n.ppe)out+=section('Mesures de radioprotection',`${prot.external?.map(x=>`<div class="shield-row"><span>${x.measure.slice(0,2).toUpperCase()}</span><div><b>${x.measure}</b><small>${x.detail}</small></div></div>`).join('')||''}${prot.shielding?`<h3>Écrans — données documentées</h3><div class="data-table">${prot.shielding.map(x=>`<div><span>${x.goal||x.material}</span><b>${x.material?`${x.material} ${x.thickness}`:`Plomb ${x.leadMm} mm · Acier ${x.steelMm} mm`}</b></div>`).join('')}</div>`:''}${prot.electronShielding?`<p>${prot.electronShielding}</p>`:''}${prot.internal?`<h3>Prévention de la contamination interne</h3><ul>${prot.internal.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}<p class="fineprint">${prot.important||''}</p><p class="fineprint">${prot.notes||''}</p>`);
-if(n.waste)out+=section('Effluents et déchets',`<p><b>Déchets concernés :</b> ${n.waste.likelyItemsNote}</p><ul>${n.waste.securization.map(x=>`<li>${x}</li>`).join('')}</ul><p>${n.waste.storage}</p><p>${n.waste.releaseCriterion}</p><p>${n.waste.measurementConditions}</p><p class="fineprint">${n.waste.regulatoryCaution||n.waste.instrumentWarning||''}</p>`);
-if(n.sourceNotes||n.sources)out+=section('Sources documentaires',`<ol>${(n.sources||[]).map(s=>`<li><a href="${s.url}" target="_blank" rel="noopener">${s.name}</a></li>`).join('')}</ol>${(n.sourceNotes||[]).map(x=>`<p class="fineprint">${x.text}</p>`).join('')}`);
-out+=section('Accès rapides',`<div class="tool-grid"><button class="tool-card" data-view="decay"><span class="tool-icon">◷</span><b>Décroissance</b><small>Calculer l'activité</small></button><button class="tool-card" data-view="protection"><span class="tool-icon">⬡</span><b>Radioprotection</b><small>Principes de prévention</small></button></div>`);
-$('#nuclideDetail').innerHTML=out;$('#goSpectrum').onclick=()=>{populateSpectrum(n.id);showView('spectra')};$$('#nuclideDetail [data-view]').forEach(b=>b.onclick=()=>showView(b.dataset.view));showView('nuclide');}
-function populateDecay(){let s=$('#decayNuclide');s.innerHTML=db.nuclides.map(n=>`<option value="${n.physicalHalfLifeDays}">${n.name} — ${n.physicalHalfLifeSourceValue}</option>`).join('');updateDecay();}
-function populateSpectrum(id = '') {
-  const s = $('#spectrumNuclide');
-
-  s.innerHTML = `
-    <option value="">-- Sélectionner un radionucléide --</option>
-    ${db.nuclides.map(n =>
-      `<option value="${n.id}">${n.name}</option>`
-    ).join('')}
-  `;
-
-  const initialId = id || '';
-
-  s.value = initialId;
-
-  if (s.value) {
-    setSpectrumNuclide(s.value);
-  } else {
-    clearSpectrum();
-  }
-
-  s.onchange = () => {
-    if (s.value) {
-      setSpectrumNuclide(s.value);
-    } else {
-      clearSpectrum();
-    }
-  };
+function showView(name) { $$('.view').forEach(v => v.classList.toggle('active', v.id === name + 'View')); $$('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === name)); window.scrollTo({top:0,behavior:'smooth'}); if (name === 'spectra') drawSpectrum(); }
+$$('[data-view]').forEach(b => b.addEventListener('click', () => showView(b.dataset.view)));
+function risk(n) { const g = n.dangerosite ?? n.riskGroup; return g ? `Groupe de risque ${g}${n.riskLabel ? ` · ${n.riskLabel}` : ''}` : (n.riskLabel || 'Groupe de risque non attribué'); }
+function riskStyle(n) { const color = n.couleurDangerosite; return color ? ` style="background:${esc(color)};color:${(n.dangerosite ?? n.riskGroup) === 3 ? '#3b3210' : '#fff'}"` : ''; }
+function tile(n) { return `<span class="element-tile"${riskStyle(n)}><small>${val(n.massNumber)}</small><b>${val(n.symbol)}</b></span>`; }
+function renderList(filter = '') {
+  const arr = db.nuclides.filter(n => `${n.name} ${n.symbol} ${n.massNumber}`.toLowerCase().includes(filter.toLowerCase()));
+  $('#nuclideList').innerHTML = arr.map(n => `<button class="nuclide-card" data-nuclide="${esc(n.id)}">${tile(n)}<span class="nuclide-meta"><b>${val(n.name)}</b><small>${(n.emissions||[]).map(esc).join(' · ')} · T½ ${val(n.physicalHalfLifeSourceValue)}</small><span class="risk-tag"${riskStyle(n)}>${risk(n)}</span></span><span class="card-arrow">›</span></button>`).join('') || '<div class="empty">Aucun radionucléide trouvé.</div>';
+  $$('[data-nuclide]').forEach(b => b.onclick = () => openNuclide(b.dataset.nuclide)); $('.count').textContent = `${arr.length} fiche${arr.length > 1 ? 's' : ''}`;
 }
-function clearSpectrum() {
-  spectrumSelected = null;
-  activePeaks = [];
-
-  $('#spectrumTitle').textContent = 'Aucun radionucléide sélectionné';
-
-  $('#spectrumNote').textContent =
-    'Sélectionnez un radionucléide pour afficher son spectre.';
-
-  $('#peakList').innerHTML = '';
-
-  $('#peakInfo').textContent =
-    'En attente de sélection d’un radionucléide.';
-
-  $('#sourceSpectraPanel').hidden = true;
-
-  const canvas = $('#spectrumCanvas');
-
-  if (canvas) {
-    const ctx = canvas.getContext('2d');
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-  }
+$('#searchInput').addEventListener('input', e => renderList(e.target.value));
+function openNuclide(id) {
+  selected = db.nuclides.find(n => n.id === id); if (!selected) return;
+  const n = selected, rp = n.radiophysics || {}, gamma = rp.gammaX || [], usage = n.medicalUse?.indication || n.medicalUse?.description;
+  let out = `<div class="detail-hero" style="--nuclide-accent:${esc(n.couleurDangerosite || '#78BCE8')}"><div class="detail-title">${tile(n)}<div><h1>${val(n.name)}</h1><p>${(n.emissions||[]).map(esc).join(' · ')}</p><span class="risk-tag"${riskStyle(n)}>${risk(n)}</span></div></div><div class="detail-stats"><div class="detail-stat"><small>Période physique</small><b>${val(n.physicalHalfLifeSourceValue)}</b></div><div class="detail-stat"><small>Raie gamma principale</small><b>${n.mainGammaLine ? `${val(n.mainGammaLine.energyKeV)} keV` : missing}</b></div><div class="detail-stat"><small>Émission principale</small><b>${val(n.mainGammaLine?.displayText)}</b></div><div class="detail-stat"><small>Usage</small><b>${val(usage)}</b></div></div></div>`;
+  if (n.medicalUse) out += section('Contexte médical', `<p>${val(n.medicalUse.description)}</p>${items(n.medicalUse.radiopharmaceuticals, x=>`<li><b>${val(x.name)}</b> ${x.brand?`(${val(x.brand)})`:''} — ${val(x.indication)}</li>`)}<p><b>Administration :</b> ${val(n.medicalUse.administration)}</p><p><b>Activité :</b> ${val(n.medicalUse.usualInjectedActivity)}</p><p><b>Période effective :</b> ${(n.medicalUse.effectiveHalfLife||[]).map(x=>`${esc(x.vector)} : ${esc(x.value)}`).join(' ; ')||missing}</p><p><b>Élimination :</b> ${val(n.medicalUse.elimination)}</p>`);
+  if (n.general) out += section('Généralités et production', `<p>${val(n.general.description)}</p>${(n.general.production||[]).map(x=>`<h3>${val(x.type)} — ${val(x.reaction)}</h3><p>${val(x.description)}</p><p class="fineprint">${val(x.impurities)}</p>`).join('')}`);
+  out += section('Émissions principales', `<h3>Photons X et gamma</h3>${emissionTable(gamma)}${rp.betaEmax?.length?`<h3>Électrons</h3>${emissionTable(rp.betaEmax)}`:''}${rp.electrons?.length?`<h3>Électrons de conversion</h3>${emissionTable(rp.electrons)}`:''}<p>${val(rp.auger)}</p><p class="fineprint">${val(rp.sourceComparisonNote)}</p>${rp.lu177m?`<h3>Émission associée documentée</h3><p>${val(rp.lu177m.sourceText)} Période physique : ${val(rp.lu177m.physicalHalfLifeDays)} jours.</p>`:''}<p class="fineprint">${val(rp.emissionTableScope)}</p><p>${val(rp.decayChain)}</p>`);
+  if(n.dosimetry) out += section('Dosimétrie', `<h3>Exposition externe</h3><p>${val(n.dosimetry.externalExposure?.basis)}</p>${n.dosimetry.externalExposure?.pointSourcePerMBq ? `<div class="data-table">${n.dosimetry.externalExposure.pointSourcePerMBq.map(x=>`<div><span>${val(x.quantity)}</span><b>10 cm : ${fmt(x['10cm'])} · 30 cm : ${fmt(x['30cm'])} · 1 m : ${fmt(x['100cm'])} µSv/h/MBq</b></div>`).join('')}</div>` : `<p>${missing}</p>`}<p>${val(n.dosimetry.externalExposure?.contaminationSkin)}</p><h3>Exposition interne</h3>${items(n.dosimetry.internalExposure, x=>`<li>${val(x.form)} — inhalation : ${val(x.inhalationEffectiveDose_uSvPerBq)} µSv/Bq, ingestion : ${val(x.ingestionEffectiveDose_uSvPerBq)} µSv/Bq</li>`)}<h3>Dosimétrie patient</h3><p>${val(n.dosimetry.patientDosimetry)}</p>`);
+  if(n.detection) out += section('Détection et mesures', items(n.detection, x=>`<li><h3>${val(x.purpose)}</h3><b>${val(x.instrument)}</b><p>${val(x.recommendation)}</p>${items(x.precautions)}</li>`));
+  const p=n.protection||{}, sh=n.shielding; if(n.protection||sh||n.ppe) out += section('Mesures de radioprotection', `${items(p.external, x=>`<li><b>${val(x.measure)}</b> — ${val(x.detail)}</li>`)}<h3>Écrans</h3>${p.shielding?items(p.shielding,x=>`<li>${val(x.goal||x.material)} — ${x.material?`${val(x.material)} ${val(x.thickness)}`:`Plomb ${val(x.leadMm)} mm · Acier ${val(x.steelMm)} mm`}</li>`):sh?.materials?items(sh.materials,x=>`<li>${val(x.material)} ${val(x.thickness)}</li>`):`<p>${missing}</p>`}<p>${val(p.electronShielding)}</p><h3>Prévention de l'exposition interne</h3>${items(p.internal || [n.ppe?.recommendation,n.ppe?.respiratoryProtection,n.ppe?.gloves,...(n.ppe?.afterHandling||[])].filter(Boolean))}<p class="fineprint">${val(p.important||sh?.leadApronNote)}</p><p class="fineprint">${val(p.notes)}</p>`);
+  if(n.waste) out += section('Effluents et déchets', `<p><b>Déchets concernés :</b> ${val(n.waste.likelyItemsNote)}</p>${items(n.waste.securization)}<p>${val(n.waste.storage)}</p><p>${val(n.waste.releaseCriterion)}</p><p>${val(n.waste.measurementConditions)}</p><p class="fineprint">${val(n.waste.regulatoryCaution||n.waste.instrumentWarning)}</p>`);
+  if(n.sources||n.sourceNotes) out += section('Sources documentaires', `<ol>${(n.sources||[]).map(s=>`<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${val(s.name)}</a></li>`).join('')}</ol>${(n.sourceNotes||[]).map(x=>`<p class="fineprint">${val(x.text)}</p>`).join('')}`);
+  out += section('Accès rapides', `<div class="tool-grid"><button class="tool-card" data-view="decay"><b>Décroissance</b></button><button class="tool-card" data-view="protection"><b>Radioprotection</b></button><button class="tool-card" data-view="waste"><b>Déchets</b></button></div>`);
+  $('#nuclideDetail').innerHTML=out; $$('[data-view]').filter(b=>$('#nuclideDetail').contains(b)).forEach(b=>b.onclick=()=>showView(b.dataset.view)); showView('nuclide'); populateDecay(); renderModules();
 }
-function setSpectrumNuclide(id) {
-  spectrumSelected = db.nuclides.find(n => n.id === id);
-  let n = spectrumSelected;
-  if (!n) { clearSpectrum(); return; }
-
-  activePeaks = n.spectra?.peaks || n.radiophysics?.gammaX || [];
-
-  $('#spectrumTitle').textContent = n.name;
-  $('#spectrumNote').textContent = n.spectra?.dataType || n.radiophysics?.emissionTableScope || '';
-  $('#sourceSpectraPanel').hidden = n.id !== 'lu177';
-
-  $('#peakList').innerHTML = activePeaks.map((p, i) =>
-    `<button data-peak-index="${i}" class="${i === 0 ? 'selected' : ''}">
-      <b>${p.energyKeV} keV</b>
-      <small>${p.type || 'Photon'} · ${p.yieldPercent}%</small>
-    </button>`
-  ).join('');
-
-  $$('[data-peak-index]').forEach(b => b.onclick = () => {
-    let p = activePeaks[Number(b.dataset.peakIndex)];
-    $$('[data-peak-index]').forEach(x => x.classList.remove('selected'));
-    b.classList.add('selected');
-    $('#peakInfo').textContent = `${p.type || 'Photon'} de ${p.energyKeV} keV — probabilité d'émission ${p.yieldPercent} %.`;
-  });
-
-  $('#peakInfo').textContent = activePeaks.length
-    ? `Sélectionner une raie. Raie principale : ${n.mainGammaLine.displayText}.`
-    : 'Aucune donnée spectrale disponible.';
-
-  drawSpectrum();
+function emissionTable(arr){return arr?.length?`<div class="data-table">${arr.map(x=>`<div><span>${val(x.type||'Émission')} · ${val(x.energyKeV)} keV</span><b>${val(x.yieldPercent)} %</b></div>`).join('')}</div>`:`<p>Aucune donnée d’émission documentée.</p>`}
+function populateDecay(){const s=$('#decayNuclide');s.innerHTML=db.nuclides.map(n=>`<option value="${esc(n.id)}">${val(n.name)} — ${val(n.physicalHalfLifeSourceValue)}</option>`).join(''); if(selected)s.value=selected.id; updateDecay();}
+function renderModules(){
+  const spectrum=$('#spectraView');
+  spectrum.innerHTML=`<button class="back-link" data-view="home">← Accueil</button><p class="eyebrow">OUTIL SCIENTIFIQUE</p><h1>Spectrométrie <em>gamma</em></h1><p class="muted">${spectrumSelected?`Raies documentées pour ${esc(spectrumSelected.name)}.`:'Sélectionnez une fiche pour consulter son spectre.'}</p><div class="panel"><div class="panel-head"><div><span class="eyebrow">SIGNATURE SPECTRALE</span><h2 id="spectrumTitle">${spectrumSelected?esc(spectrumSelected.name):'Aucun radionucléide sélectionné'}</h2></div></div><select id="spectrumNuclide"><option value="">Sélectionner un radionucléide</option>${db.nuclides.map(n=>`<option value="${esc(n.id)}" ${spectrumSelected?.id===n.id?'selected':''}>${esc(n.name)}</option>`).join('')}</select><p class="muted" id="spectrumNote">${spectrumSelected?esc(spectrumSelected.spectra?.dataType||''):'Sélectionnez un radionucléide pour afficher ses données.'}</p><div class="spectrum-wrap"><canvas id="spectrumCanvas" aria-label="Spectre du radionucléide sélectionné"></canvas></div><div class="peak-list" id="peakList"></div><p class="peak-info" id="peakInfo">${spectrumSelected?'Sélectionner une raie.':'En attente de sélection d’un radionucléide.'}</p></div><div id="sourceSpectraPanel"></div>`;
+  $('#spectrumNuclide').onchange=e=>{spectrumSelected=db.nuclides.find(n=>n.id===e.target.value)||null; renderModules();};
+  if(spectrumSelected){activePeaks=spectrumSelected.spectra?.peaks||spectrumSelected.radiophysics?.gammaX||[];$('#peakList').innerHTML=activePeaks.map((p,i)=>`<button data-peak-index="${i}"><b>${val(p.energyKeV)} keV</b><small>${val(p.type||'Photon')} · ${val(p.yieldPercent)}%</small></button>`).join('');$$('[data-peak-index]').forEach(b=>b.onclick=()=>$('#peakInfo').textContent=`${activePeaks[Number(b.dataset.peakIndex)].type||'Photon'} de ${activePeaks[Number(b.dataset.peakIndex)].energyKeV} keV — probabilité d'émission ${activePeaks[Number(b.dataset.peakIndex)].yieldPercent} %.`);
+    const experimental=Object.values(spectrumSelected.spectra||{}).filter(x=>x&&typeof x==='object'&&x.image);$('#sourceSpectraPanel').innerHTML=experimental.length?section('Spectres expérimentaux documentés',experimental.map(x=>`<figure class="source-spectrum"><img src="${esc(x.image)}" alt="${val(x.caption)}"><figcaption>${val(x.caption)}</figcaption></figure>`).join('')):'';
+  } else activePeaks=[];
+  renderModuleViews(); drawSpectrum();
 }
-function drawSpectrum(){let c=$('#spectrumCanvas');if (!c || !spectrumSelected) return;let r=c.getBoundingClientRect();if(!r.width)return;let d=window.devicePixelRatio||1;c.width=r.width*d;c.height=230*d;let x=c.getContext('2d');x.scale(d,d);let w=r.width,h=230,L=34,R=10,T=12,B=28,peaks=activePeaks||[];let maxE=Math.max(200,...peaks.map(p=>p.energyKeV))*1.12;let ymax=Math.max(1,...peaks.map(p=>p.yieldPercent));x.clearRect(0,0,w,h);x.font='10px system-ui';x.strokeStyle='#e2eaf1';x.fillStyle='#75879a';for(let i=0;i<=4;i++){let xx=L+(w-L-R)*i/4;x.beginPath();x.moveTo(xx,T);x.lineTo(xx,h-B);x.stroke();x.fillText(Math.round(maxE*i/4),xx-8,h-8)}for(let i=0;i<=3;i++){let yy=T+(h-T-B)*i/3;x.beginPath();x.moveTo(L,yy);x.lineTo(w-R,yy);x.stroke()}let pts=[];for(let e=0;e<=maxE;e+=maxE/500){let v=.01;for(let p of peaks){let sig=Math.max(1.3,p.energyKeV*.008);v+=p.yieldPercent*Math.exp(-.5*((e-p.energyKeV)/sig)**2)}pts.push([L+(w-L-R)*e/maxE,h-B-v/ymax*(h-T-B)*.82])}x.beginPath();pts.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.lineTo(w-R,h-B);x.lineTo(L,h-B);x.closePath();x.fillStyle='rgba(0,111,160,.12)';x.fill();x.beginPath();pts.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.strokeStyle='#087da9';x.lineWidth=2;x.stroke();peaks.forEach(p=>{let xx=L+(w-L-R)*p.energyKeV/maxE,yy=h-B-p.yieldPercent/ymax*(h-T-B)*.82;x.beginPath();x.arc(xx,yy,3.2,0,Math.PI*2);x.fillStyle='#ee947b';x.fill()});x.fillStyle='#53677a';x.fillText('Énergie (keV)',w/2-34,h-1);}
-function updateDecay(){if(!$('#decayNuclide'))return;let t=Math.max(0,Number($('#daysInput').value)||0),a0=Math.max(0,Number($('#initialActivity').value)||0),T=Number($('#decayNuclide').value)||1,ratio=Math.pow(2,-t/T),a=a0*ratio;$('#daysRange').value=Math.min(100,t);$('#daysOutput').textContent=`${fmt(t)} jours`;$('#remainingActivity').textContent=fmt(a);$('#remainingUnit').textContent=$('#activityUnit').value;$('#decayProgress').style.width=`${ratio*100}%`;$('#remainingPercent').textContent=`${fmt(ratio*100,2)} % de l'activité initiale`;}
-['daysInput','initialActivity','activityUnit','decayNuclide'].forEach(id=>$('#'+id)?.addEventListener('input',updateDecay));$('#daysRange')?.addEventListener('input',e=>{$('#daysInput').value=e.target.value;updateDecay()});
-$('#compareBtn')?.addEventListener('click',()=>{$('#compareInfo').hidden=!$('#compareInfo').hidden});
-let deferredPrompt;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;$('#installBtn').hidden=false});$('#installBtn').addEventListener('click',async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$('#installBtn').hidden=true});window.addEventListener('resize',()=>{if($('#spectraView').classList.contains('active'))drawSpectrum()});if('serviceWorker'in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(console.error));
+function renderModuleViews(){const n=selected;
+  const det=$('#detectionView');det.innerHTML=`<button class="back-link" data-view="home">← Accueil</button><p class="eyebrow">GUIDE DE MESURE</p><h1>Détection <em>& mesures</em></h1><p class="muted">${n?`Données documentées pour ${esc(n.name)}.`:'Sélectionnez une fiche radionucléide.'}</p>${n?.detection?section('Techniques de mesure',items(n.detection,x=>`<li><h3>${val(x.purpose)}</h3><b>${val(x.instrument)}</b><p>${val(x.recommendation)}</p>${items(x.precautions)}</li>`)):section('Détection',`<p>${n?'Aucune donnée de détection documentée pour cette fiche.':'Sélectionnez un radionucléide pour afficher ses recommandations.'}</p>`)}`;
+  const prot=$('#protectionView'),p=n?.protection||{},sh=n?.shielding;prot.innerHTML=`<button class="back-link" data-view="home">← Accueil</button><p class="eyebrow">GUIDE OPÉRATIONNEL</p><h1>Radioprotection</h1><p class="muted">${n?`Mesures documentées pour ${esc(n.name)}.`:'Sélectionnez une fiche radionucléide.'}</p>${n?section('Exposition externe',`${items(p.external,x=>`<li><b>${val(x.measure)}</b> — ${val(x.detail)}</li>`)}<h3>Écrans documentés</h3>${p.shielding?items(p.shielding,x=>`<li>${val(x.goal)} — plomb ${val(x.leadMm)} mm, acier ${val(x.steelMm)} mm</li>`):sh?.materials?items(sh.materials,x=>`<li>${val(x.material)} ${val(x.thickness)}</li>`):`<p>${missing}</p>`}<p>${val(p.electronShielding)}</p><p class="fineprint">${val(p.important||sh?.leadApronNote)}</p>`):section('Protection',`<p>Sélectionnez un radionucléide pour afficher les moyens de protection documentés.</p>`)}${n?section('Prévention de l’exposition interne',items(p.internal||[n.ppe?.recommendation,n.ppe?.respiratoryProtection,n.ppe?.gloves,...(n.ppe?.afterHandling||[])].filter(Boolean))):''}`;
+  const w=n?.waste,waste=$('#wasteView');waste.innerHTML=`<button class="back-link" data-view="home">← Accueil</button><p class="eyebrow">GUIDE OPÉRATIONNEL</p><h1>Gestion des <em>déchets</em></h1><p class="muted">${n?`Données documentées pour ${esc(n.name)}.`:'Sélectionnez une fiche radionucléide.'}</p>${w?`<div class="steps"><article><span>01</span><div><h2>Identifier</h2><p>Confirmer le radionucléide sélectionné et les déchets concernés.</p></div></article><article><span>02</span><div><h2>Mettre en sécurité</h2>${items(w.securization)}</div></article><article><span>03</span><div><h2>Entreposer et laisser décroître</h2><p>${val(w.storage)}</p>${Number.isFinite(n.tenHalfLivesDays)?`<p>Repère calculé sur ${val(n.tenHalfLivesDays/n.physicalHalfLifeDays)} périodes : ${fmt(n.tenHalfLivesDays)} jours (demi-vie physique : ${val(n.physicalHalfLifeSourceValue)}).</p>`:''}</div></article><article><span>04</span><div><h2>Contrôler</h2><p>${val(w.measurementConditions)}</p><p>${val(w.instrumentWarning)}</p></div></article><article><span>05</span><div><h2>Orienter</h2><p>${val(w.releaseCriterion)}</p></div></article></div>${w.perimeter?.length?section('Repères de périmètre',items(w.perimeter,x=>`<li><b>${val(x.threshold)}</b> — ${val(x.condition)}</li>`)):''}${w.lu177mWarning&&w.lu177mWarning!=='Sans objet pour l’iode-123.'?`<aside class="warning"><b>Information complémentaire documentée</b><p>${val(w.lu177mWarning)}</p></aside>`:''}${section('Précaution réglementaire',`<p>La durée de décroissance radioactive ne constitue pas à elle seule une autorisation d’élimination ou de rejet.</p><p>${val(w.regulatoryCaution)}</p>`)}`:section('Gestion des déchets',`<p>${n?'Aucune donnée de gestion des déchets documentée pour cette fiche.':'Sélectionnez un radionucléide pour consulter les données de gestion documentées.'}</p>`)}`;
+  $$('[data-view]').forEach(b=>{if([det,prot,waste].some(v=>v.contains(b)))b.onclick=()=>showView(b.dataset.view)});
+}
+function drawSpectrum(){const c=$('#spectrumCanvas');if(!c||!spectrumSelected)return;const r=c.getBoundingClientRect();if(!r.width)return;const d=devicePixelRatio||1;c.width=r.width*d;c.height=230*d;const x=c.getContext('2d');x.scale(d,d);const w=r.width,h=230,L=34,R=10,T=12,B=28,peaks=activePeaks,maxE=Math.max(200,...peaks.map(p=>Number(p.energyKeV)||0))*1.12,ymax=Math.max(1,...peaks.map(p=>Number(p.yieldPercent)||0));x.clearRect(0,0,w,h);x.font='10px system-ui';x.strokeStyle='#e2eaf1';x.fillStyle='#75879a';for(let i=0;i<=4;i++){let xx=L+(w-L-R)*i/4;x.beginPath();x.moveTo(xx,T);x.lineTo(xx,h-B);x.stroke();x.fillText(Math.round(maxE*i/4),xx-8,h-8)}for(let i=0;i<=3;i++){let yy=T+(h-T-B)*i/3;x.beginPath();x.moveTo(L,yy);x.lineTo(w-R,yy);x.stroke()}const pts=[];for(let e=0;e<=maxE;e+=maxE/500){let v=.01;for(const p of peaks){const sig=Math.max(1.3,p.energyKeV*.008);v+=p.yieldPercent*Math.exp(-.5*((e-p.energyKeV)/sig)**2)}pts.push([L+(w-L-R)*e/maxE,h-B-v/ymax*(h-T-B)*.82])}x.beginPath();pts.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.lineTo(w-R,h-B);x.lineTo(L,h-B);x.closePath();x.fillStyle='rgba(0,111,160,.12)';x.fill();x.beginPath();pts.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.strokeStyle='#087da9';x.lineWidth=2;x.stroke();x.fillStyle='#53677a';x.fillText('Énergie (keV)',w/2-34,h-1)}
+function updateDecay(){const s=$('#decayNuclide');if(!s||!db.nuclides.length)return;const n=db.nuclides.find(x=>x.id===s.value)||db.nuclides[0],t=Math.max(0,Number($('#daysInput').value)||0),a0=Math.max(0,Number($('#initialActivity').value)||0),T=n.physicalHalfLifeDays,ratio=Math.pow(2,-t/T);$('#daysRange').value=Math.min(100,t);$('#daysOutput').textContent=`${fmt(t)} jours`;$('#remainingActivity').textContent=fmt(a0*ratio);$('#remainingUnit').textContent=$('#activityUnit').value;$('#decayProgress').style.width=`${ratio*100}%`;$('#remainingPercent').textContent=`${fmt(ratio*100,2)} % de l'activité initiale`}
+['daysInput','initialActivity','activityUnit','decayNuclide'].forEach(id=>$('#'+id)?.addEventListener('input',updateDecay));$('#decayNuclide')?.addEventListener('change',e=>{selected=db.nuclides.find(n=>n.id===e.target.value)||null;renderModules()});$('#daysRange')?.addEventListener('input',e=>{$('#daysInput').value=e.target.value;updateDecay()});
+window.addEventListener('resize',()=>{if($('#spectraView')?.classList.contains('active'))drawSpectrum()});
+let deferredPrompt;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;$('#installBtn').hidden=false});$('#installBtn').addEventListener('click',async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$('#installBtn').hidden=true});
+if('serviceWorker'in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(console.error));
 loadDatabase().catch(e=>{$('#nuclideList').innerHTML='<div class="empty">Base de données indisponible.</div>';console.error(e)});
