@@ -1,7 +1,33 @@
 let db={nuclides:[]}, selected=null, activePeaks=[];
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const fmt=(v,d=3)=>Number(v).toLocaleString('fr-FR',{maximumFractionDigits:d});
-async function loadDatabase(){const r=await fetch('./data/nuclides.json');if(!r.ok)throw Error('Base indisponible');db=await r.json();renderList();populateDecay();populateSpectrum();}
+async function loadDatabase() {
+  const indexResponse = await fetch('./data/nuclides/index.json');
+
+  if (!indexResponse.ok) {
+    throw new Error('Index des radionucléides indisponible');
+  }
+
+  const index = await indexResponse.json();
+
+  const files = await Promise.all(
+    index.files.map(async file => {
+      const response = await fetch(`./data/nuclides/${file}`);
+
+      if (!response.ok) {
+        throw new Error(`Fiche indisponible : ${file}`);
+      }
+
+      return response.json();
+    })
+  );
+
+  db = { nuclides: files };
+
+  renderList();
+  populateDecay();
+  populateSpectrum();
+}
 function showView(name){$$('.view').forEach(v=>v.classList.toggle('active',v.id===name+'View'));$$('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.view===name));window.scrollTo({top:0,behavior:'smooth'});if(name==='spectra')drawSpectrum();}
 $$('[data-view]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
 function labelRisk(n){return n.dangerosite?`Groupe de risque ${n.dangerosite} · ${n.riskLabel}`:(n.riskLabel||'Groupe de risque non attribué');}
