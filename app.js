@@ -28,6 +28,11 @@ async function loadDatabase() {
 }
 function showView(name) { $$('.view').forEach(v => v.classList.toggle('active', v.id === name + 'View')); $$('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === name)); window.scrollTo({top:0,behavior:'smooth'}); if (name === 'spectra') drawSpectrum(); }
 $$('[data-view]').forEach(b => b.addEventListener('click', () => showView(b.dataset.view)));
+// Vues rendues dynamiquement : déléguer les clics pour que le retour reste actif après leur remplacement.
+document.addEventListener('click', e => {
+  const button = e.target.closest('#spectraView [data-view="home"]');
+  if (button) showView('home');
+});
 function risk(n) { const g = n.dangerosite ?? n.riskGroup; return g ? `Groupe de risque ${g}${n.riskLabel ? ` · ${n.riskLabel}` : ''}` : (n.riskLabel || 'Groupe de risque non attribué'); }
 function riskStyle(n) { const color = n.couleurDangerosite; return color ? ` style="background:${esc(color)};color:${(n.dangerosite ?? n.riskGroup) === 3 ? '#3b3210' : '#fff'}"` : ''; }
 function tile(n) { return `<span class="element-tile"${riskStyle(n)}><small>${val(n.massNumber)}</small><b>${val(n.symbol)}</b></span>`; }

@@ -1,4 +1,4 @@
-const CACHE = 'asnr-fiches-radionucleides-v5';
+const CACHE = 'asnr-fiches-radionucleides-v6';
 const SHELL = ['./', './index.html', './styles.css', './app.js', './manifest.webmanifest', './icons/icon.svg', './icons/asnr-inspired.svg'];
 
 self.addEventListener('install', event => {
